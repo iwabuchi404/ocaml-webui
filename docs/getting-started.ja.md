@@ -184,7 +184,7 @@ envelopeを送ります。`traceId`/`requestId` はOCaml側の統一traceへ
 - JS→OCaml event pushは未実装 — Commandのみ。
 - 統一traceが記録するのはOCaml側のイベントのみ。`traceId`/`requestId`
   はJS側で生成されて受け渡されるが、JS側の出来事そのものは記録されない。
-- Linux backend: 同時にliveにできるWindowは1つ、初期thread上で作成。
+- Linux backendの初期公開契約: 同時にliveにできるWindowは1つ、初期thread上で作成。
 - `commands_gen.ts` は `./client.js` をimport — emit clientは同一
   出力dirで `client.ts` の名前にすること。
 - 生成 `commands_gen.ml` のmodule名は `Commands_gen` — executableの

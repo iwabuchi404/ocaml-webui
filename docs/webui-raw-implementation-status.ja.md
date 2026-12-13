@@ -241,7 +241,7 @@ Linux制約とtest capability追加後、Windowsで`dune build @all`、state mac
 lifecycle、dispatch、binding、native close、abnormal cleanup、resource safety、
 multi-Window 3 cycle / 6 Window / 240 dispatchを再実行し、すべて成功した。
 
-### 残課題
+### 残課題（2026-12-13の追記で解消）
 
 - WSLgではないUbuntu実機またはVMで、同一gateとGUI native closeを再検証する
 - Linux single-live-Windowを初期公開制約としてfreezeするか判断する
@@ -285,3 +285,67 @@ multi-Window 3 cycle / 6 Window / 240 dispatchを再実行し、すべて成功�
 ロードマップ手順2は実装・両環境検証まで完了した。次はこの手書き版の変更箇所と
 boilerplateを基準値として記録し、ロードマップ手順3のATD（atdgen + atdts）で同じ
 CommandをSSOT化する。Eio/Lwt、Capability、Worker、full Traceは引き続き対象外とする。
+
+## 追記: 非WSL Ubuntu VM gate完了とLinux初期公開制約（2026-12-13）
+
+WSLgではないUbuntu 22.04.5 LTS VM（kernel `6.8.0-1060-aws`、`DISPLAY=:0`、
+Wayland sessionなし、WSL kernel署名なし）で、raw runtime gateを
+`tool/run-linux-raw-gate.sh`として再実行した。環境はOCaml 5.4.1、Dune 3.25.0、
+GTK 3.24.33、WebKitGTK 2.50.4。通常のX displayに加え、CI相当の`xvfb-run -a`でも
+同じgateが成功した。
+
+### 非WSL VMでの検証結果
+
+- `dune build @all`、headless test、state machine成功
+- lifecycle、dispatch、binding、native close、abnormal cleanup、resource safety成功
+- window close stress: 20 iteration成功
+  - `enqueued=254`, `executed=251`, `cancelled=3`, close後reject 546
+- pending Call stress: 10 cycle / 480 Call成功
+  - `sent=97`, `already=383`, duplicate完了480件をすべて拒否
+- Linux guard: 同時2つ目のWindowとworker Domainからのcreateを
+  `Create/Invalid_state`で拒否し、destroy後の順次再createに成功
+- 3つのPhase 1 spike成功
+  - threadingとDomain dispatchは`browser.metrics`完了markerを確認
+  - native closeは`probe.passed`、pending response cancel、destroy後root 0を確認
+
+この非WSL VMではWSLg固有のEGL/Zink fallback warningは出なかった。minimal GUI
+sessionのAT-SPI bus不在による`dbind-WARNING`は出るが、criticalではなくexit status・
+検証不変条件へ影響しなかった。GTK critical、fatal、segfault、uncaught JavaScript
+errorは出なかった。
+
+### Linux single-live-Windowのfreeze判断
+
+Linuxの`Window.create`制約を初期公開制約としてfreezeする。
+
+- `Window.create`はprocess initial threadだけで許可する
+- 同時にliveなWindowは1つだけ許可する
+- 違反はnative toolkitへ入る前にtyped `Create/Invalid_state`として返す
+- 明示destroy成功後は次のWindowを順次createできる
+
+判断理由は、GTK/WebKitGTKをWindowsと同じ複数UI Domain構成で初期化するとnative
+abort/segmentation faultになり得ることが既に確認されており、guard付きの順次Window
+modelはWSLgと非WSL Ubuntu VMで検証できたためである。Windowsでは従来どおり複数Window
+回帰を維持する。将来upstream
+backendまたはこのruntimeの所有者構成で安全な複数Windowが確認できた場合は、公開契約の
+拡張として別途versioningする。初期公開契約をmulti-windowへ拡大しない限り、利用者は
+Linuxでも順次create/destroyへ依存できる。
+
+### GUIログ判定基準
+
+`tool/check-linux-gui-log.sh`と`tool/run-linux-raw-gate.sh`で判定基準を固定した。
+
+失敗扱い:
+
+- probe/probe scriptのnon-zero exitまたはtimeout
+- GTK/GLib/WebKit系を含む`-CRITICAL`、`CRITICAL **`
+- `FATAL`、segmentation fault、uncaught JavaScript error
+- 自動probeの完了marker欠落（`browser.metrics` / `probe.passed`）
+
+失敗扱いにしない既知warning:
+
+- WSLg固有のEGL/Zink fallback warning
+- AT-SPI bus不在の`dbind-WARNING`など、criticalを伴わない環境warning
+
+GitHub ActionsのLinux jobでも`xvfb-run -a tool/run-linux-raw-gate.sh`を実行し、
+失敗時は`linux-raw-gate-logs/`をartifactとして保存する。これによりWSLg固有warningを
+CI失敗条件に含めず、GTK criticalと自動probe中断をCIで検出できる。

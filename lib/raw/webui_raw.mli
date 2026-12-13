@@ -47,6 +47,10 @@ module Window : sig
 
   type config = { debug : bool }
 
+  (** Creates a native Window. On Linux the initial public contract allows
+      only one live Window at a time and requires this call to run on the
+      process initial thread; violations return [Create]/[Invalid_state]
+      before entering the native toolkit. *)
   val create : config -> (t, Error.t) result
   val state : t -> state
 

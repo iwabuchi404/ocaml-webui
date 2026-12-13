@@ -112,6 +112,19 @@ jobs:
       - name: Run headless tests
         run: opam exec -- dune runtest
 
+      - name: Install Xvfb
+        run: sudo apt-get install -y xvfb dbus-x11
+
+      - name: Run Linux raw GUI gate
+        run: xvfb-run -a tool/run-linux-raw-gate.sh
+
+      - name: Upload Linux raw GUI gate logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-raw-gate-logs
+          path: linux-raw-gate-logs/
+
       - name: TypeScript codec checks
         run: opam exec -- dune build @phase3_ts_check @phase3_ts_test
 

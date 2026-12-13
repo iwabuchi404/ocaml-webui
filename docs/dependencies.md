@@ -80,5 +80,12 @@ Ubuntu 24.04 under WSL2/WSLg has passed the full build, raw state-machine tests,
 runtime probes, shutdown stress, and the three Phase 1 spikes with OCaml 5.4.1,
 Dune 3.24.0, GTK 3.24.41, and WebKitGTK 2.52.3. WSLg logs EGL/Zink fallback
 warnings on this host but no GTK critical warning after the Created-state
-cleanup fix. Linux support is not declared complete until the same gate passes
-in a non-WSL Ubuntu environment.
+cleanup fix.
+
+The same raw runtime gate also passes on a non-WSL Ubuntu 22.04.5 LTS VM
+(X11 `DISPLAY=:0`, OCaml 5.4.1, Dune 3.25.0, GTK 3.24.33, WebKitGTK 2.50.4)
+and under `xvfb-run`. The executable gate is `tool/run-linux-raw-gate.sh`;
+it treats critical backend log messages, fatal errors, timeouts, and missing
+automatic-probe completion markers as failures while allowing known non-critical
+EGL/Zink and AT-SPI/dbind warnings. The Linux CI job runs the gate on ubuntu-24.04
+under Xvfb.
