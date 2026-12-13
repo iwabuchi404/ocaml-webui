@@ -302,10 +302,21 @@ static void cancel_pending_calls(
   }
 }
 
+static webview_error_t return_response_on_ui_thread(webview_t window,
+                                                    const char *id, int status,
+                                                    const char *result);
+
 static void binding_callback(const char *id, const char *request,
                              void *argument) {
   binding_context *binding = static_cast<binding_context *>(argument);
   window_context *context = binding->window;
+  {
+    std::lock_guard<std::mutex> lock(context->dispatch_mutex);
+    if (!binding->active ||
+        context->state.load(std::memory_order_acquire) != STATE_RUNNING) {
+      return;
+    }
+  }
   caml_acquire_runtime_system();
   CAMLparam0();
   CAMLlocal4(vhandler, vid, vrequest, vresult);
@@ -335,8 +346,8 @@ static void binding_callback(const char *id, const char *request,
     // The OCaml wrapper normally converts handler exceptions into a rejected
     // Call. This is a final defensive response for exceptions in that wrapper.
     const webview_error_t response_error =
-        webview_return(context->handle, id, 1,
-                       "{\"code\":\"binding_callback_raised\"}");
+        return_response_on_ui_thread(context->handle, id, 1,
+                                     "{\"code\":\"binding_callback_raised\"}");
     if (response_error != WEBVIEW_ERROR_OK) {
       std::lock_guard<std::mutex> lock(context->dispatch_mutex);
       ++context->response_failures;
@@ -390,6 +401,23 @@ static void drain_dispatch_queue(webview_t, void *argument) {
     context->callback_exceptions += exceptions;
   }
   caml_release_runtime_system();
+}
+
+static webview_error_t return_response_on_ui_thread(webview_t window,
+                                                    const char *id, int status,
+                                                    const char *result) {
+  // webview_return always re-queues through the native event loop, even when
+  // the caller is already on the UI thread. A response queued behind native
+  // termination can capture the engine and run after webview_destroy. The raw
+  // binding only responds on the owner/UI thread, so evaluate the reply there.
+  const std::string js =
+      "window.__webview__.onReply(" + webview::detail::json_escape(id) +
+      ", " + std::to_string(status) + ", " +
+      (result == nullptr || result[0] == '\0'
+           ? std::string("undefined")
+           : webview::detail::json_escape(result)) +
+      ")";
+  return webview_eval(window, js.c_str());
 }
 
 static void terminate_on_ui_thread(webview_t window, void *) {
@@ -1011,8 +1039,8 @@ CAMLprim value ocaml_webui_raw_return(value vwindow, value vid, value vstatus,
   const webview_error_t error =
       inject_failure
           ? WEBVIEW_ERROR_UNSPECIFIED
-          : webview_return(context->handle, String_val(vid), Int_val(vstatus),
-                           String_val(vresult));
+          : return_response_on_ui_thread(context->handle, String_val(vid),
+                                         Int_val(vstatus), String_val(vresult));
   if (error != WEBVIEW_ERROR_OK) {
     std::lock_guard<std::mutex> lock(context->dispatch_mutex);
     ++context->response_failures;
