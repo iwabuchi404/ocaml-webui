@@ -17,6 +17,9 @@ if [ -n "${OPAM_SWITCH:-}" ]; then
 fi
 opam_cmd+=(--)
 
+probe_timeout=(timeout --kill-after=5s 90s)
+stress_timeout=(timeout --kill-after=5s 180s)
+
 {
   if [ -r /etc/os-release ]; then
     # shellcheck disable=SC1091
@@ -61,21 +64,36 @@ run_step() {
   fi
 }
 
+require_marker() {
+  local name="$1"
+  local marker="$2"
+
+  if grep -Fq -- "$marker" "$log_dir/$name.log"; then
+    echo "PASS $name completion-marker"
+  else
+    echo "FAIL $name completion-marker: missing $marker"
+    failed=1
+  fi
+}
+
 run_step build "${opam_cmd[@]}" dune build @all
 run_step headless-tests "${opam_cmd[@]}" dune runtest
 run_step state-machine "${opam_cmd[@]}" dune exec test/raw/state_machine_test.exe
-run_step lifecycle-probe "${opam_cmd[@]}" dune exec test/raw/lifecycle_probe.exe
-run_step dispatch-probe "${opam_cmd[@]}" dune exec test/raw/dispatch_probe.exe
-run_step binding-probe "${opam_cmd[@]}" dune exec test/raw/binding_probe.exe
-run_step native-close-probe "${opam_cmd[@]}" dune exec test/raw/native_close_probe.exe
-run_step abnormal-cleanup-probe "${opam_cmd[@]}" dune exec test/raw/abnormal_cleanup_probe.exe
-run_step resource-safety-probe "${opam_cmd[@]}" dune exec test/raw/resource_safety_probe.exe
-run_step window-close-stress "${opam_cmd[@]}" dune exec test/raw/window_close_stress.exe -- --iterations 20
-run_step pending-call-stress "${opam_cmd[@]}" dune exec test/raw/pending_call_stress.exe -- --cycles 10 --calls 48
-run_step multi-window-guard "${opam_cmd[@]}" dune exec test/raw/multi_window_stress.exe
-run_step phase1-threading "${opam_cmd[@]}" dune exec spikes/phase1-threading/main.exe -- --auto
-run_step phase1-domain-dispatch "${opam_cmd[@]}" dune exec spikes/phase1-domain-dispatch/main.exe -- --auto
-run_step phase1-native-close "${opam_cmd[@]}" dune exec spikes/phase1-window-close/main.exe
+run_step lifecycle-probe "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/lifecycle_probe.exe
+run_step dispatch-probe "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/dispatch_probe.exe
+run_step binding-probe "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/binding_probe.exe
+run_step native-close-probe "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/native_close_probe.exe
+run_step abnormal-cleanup-probe "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/abnormal_cleanup_probe.exe
+run_step resource-safety-probe "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/resource_safety_probe.exe
+run_step window-close-stress "${stress_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/window_close_stress.exe -- --iterations 20
+run_step pending-call-stress "${stress_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/pending_call_stress.exe -- --cycles 10 --calls 48
+run_step multi-window-guard "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec test/raw/multi_window_stress.exe
+run_step phase1-threading "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec spikes/phase1-threading/main.exe -- --auto
+require_marker phase1-threading '"event":"browser.metrics"'
+run_step phase1-domain-dispatch "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec spikes/phase1-domain-dispatch/main.exe -- --auto
+require_marker phase1-domain-dispatch '"event":"browser.metrics"'
+run_step phase1-native-close "${probe_timeout[@]}" "${opam_cmd[@]}" dune exec spikes/phase1-window-close/main.exe
+require_marker phase1-native-close '"event":"probe.passed"'
 
 {
   echo "linux raw gate log directory: $log_dir"
