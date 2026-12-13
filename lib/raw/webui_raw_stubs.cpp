@@ -410,14 +410,18 @@ static webview_error_t return_response_on_ui_thread(webview_t window,
   // the caller is already on the UI thread. A response queued behind native
   // termination can capture the engine and run after webview_destroy. The raw
   // binding only responds on the owner/UI thread, so evaluate the reply there.
-  const std::string js =
-      "window.__webview__.onReply(" + webview::detail::json_escape(id) +
-      ", " + std::to_string(status) + ", " +
-      (result == nullptr || result[0] == '\0'
-           ? std::string("undefined")
-           : webview::detail::json_escape(result)) +
-      ")";
-  return webview_eval(window, js.c_str());
+  try {
+    const std::string js =
+        "window.__webview__.onReply(" + webview::detail::json_escape(id) +
+        ", " + std::to_string(status) + ", " +
+        (result == nullptr || result[0] == '\0'
+             ? std::string("undefined")
+             : webview::detail::json_escape(result)) +
+        ")";
+    return webview_eval(window, js.c_str());
+  } catch (...) {
+    return WEBVIEW_ERROR_UNSPECIFIED;
+  }
 }
 
 static void terminate_on_ui_thread(webview_t window, void *) {
