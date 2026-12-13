@@ -70,8 +70,11 @@ English docs: [README.md](README.md) /
 |---|---|---|
 | Windows 10/11 | WebView2 | 検証済み。複数Window同時実行可 |
 | Linux (Ubuntu 24.04 / WSL2) | WebKitGTK 4.1 | 検証済み。**同時Windowは1つ**、`Window.create`はプロセス初期スレッド上必須 |
-| Linux (非WSL) | WebKitGTK 4.1 | 動作見込み。未ゲート |
+| Linux (非WSL) | WebKitGTK 4.1 | Ubuntu 22.04 VM/X11で検証済み。ubuntu-24.04 CIでもXvfb gateを実行 |
 | macOS | — | 未実装 |
+
+Linuxの「同時Windowは1つ、プロセス初期スレッド上でcreate」は初期公開契約として
+freeze済みです。明示destroy後の順次create/destroyは利用できます。
 
 ## 公開ライブラリ
 
@@ -148,8 +151,16 @@ sudo apt install -y build-essential pkg-config opam \
 
 ## 開発・probe
 
-`dune runtest` の headlessテストはディスプレイ不要。実WebViewを開く
-probeは手動実行:
+`dune runtest` の headlessテストはディスプレイ不要。Linuxのraw runtime gateは
+次の1コマンドで実行でき、GTK critical・timeout・完了marker欠落を失敗扱いにし、
+WSLgのEGL/Zink fallback warningは失敗扱いにしません:
+
+```bash
+tool/run-linux-raw-gate.sh          # 既存のX display
+xvfb-run -a tool/run-linux-raw-gate.sh  # headless CI相当
+```
+
+実WebViewを開く個別probeは手動実行:
 
 ```powershell
 opam exec -- dune build @all

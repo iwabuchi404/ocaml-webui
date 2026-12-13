@@ -69,8 +69,12 @@ reference vs. plan/history documents).
 |----------|-----------|-----------------------------------------|
 | Windows 10/11 | WebView2 | Verified; concurrent windows supported |
 | Linux (Ubuntu 24.04 / WSL2) | WebKitGTK 4.1 | Verified; **one live window at a time**, `Window.create` must run on the process initial thread |
-| Linux (non-WSL) | WebKitGTK 4.1 | Expected to work; not yet gated         |
+| Linux (non-WSL) | WebKitGTK 4.1 | Verified on an Ubuntu 22.04 VM/X11; ubuntu-24.04 CI runs the Xvfb gate |
 | macOS    | —         | Not implemented                         |
+
+The Linux restriction — one live window at a time and creation on the process
+initial thread — is frozen as the initial public contract. Sequential
+create/destroy after an explicit destroy is supported.
 
 ## Public libraries
 
@@ -147,8 +151,16 @@ sudo apt install -y build-essential pkg-config opam \
 
 ## Development / probes
 
-Headless tests run via `dune runtest` without a display. Probes that open
-real WebView windows run manually:
+Headless tests run via `dune runtest` without a display. The Linux raw runtime
+gate is executable as one command; it fails on GTK criticals, timeouts, and
+missing completion markers, while allowing WSLg's EGL/Zink fallback warnings:
+
+```bash
+tool/run-linux-raw-gate.sh              # existing X display
+xvfb-run -a tool/run-linux-raw-gate.sh  # headless CI-equivalent
+```
+
+Probes that open real WebView windows run manually:
 
 ```powershell
 opam exec -- dune build @all

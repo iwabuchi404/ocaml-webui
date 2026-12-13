@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Linux backend: freeze the initial public contract as one live Window at a
+  time, created on the process initial thread.
+- Linux backend: verified the raw runtime gate on a non-WSL Ubuntu VM/X11 and
+  added an Xvfb-based Linux CI gate with critical-log classification.
+
 ## v0.1 — documented prototype (2026-11-22)
 
 First article-reader-facing state. Prototype status: APIs are not frozen.

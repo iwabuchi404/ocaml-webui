@@ -189,7 +189,7 @@ unified trace on the OCaml side — that's the point of the runtime.
 - The unified trace records OCaml-side events only: `traceId`/`requestId`
   are minted on the JS side and passed through, but JS-side events are
   not recorded.
-- Linux backend: one live Window at a time, create on the initial thread.
+- Linux backend initial public contract: one live Window at a time, create on the initial thread.
 - `commands_gen.ts` imports `./client.js` — keep the emitted client named
   `client.ts` in the same output directory.
 - Generated `commands_gen.ml` module name is `Commands_gen`; make sure it

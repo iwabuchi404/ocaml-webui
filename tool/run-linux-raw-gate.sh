@@ -6,7 +6,7 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 2
 
-log_root="${1:-_build/linux-raw-gate-logs}"
+log_root="${1:-linux-raw-gate-logs}"
 timestamp=$(date +%Y%m%d-%H%M%S)
 log_dir="$log_root/$timestamp"
 mkdir -p "$log_dir"
