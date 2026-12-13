@@ -620,7 +620,12 @@ CAMLprim value ocaml_webui_raw_destroy(value vwindow) {
     CAMLreturn(alloc_invalid_state("destroy requires Created or Stopped"));
   }
 
+  // Cocoa and WebKitGTK drain the native event queue during destruction.
+  // Queued raw callbacks need the OCaml runtime lock, so do not hold it while
+  // the native destructor pumps that nested event loop.
+  caml_release_runtime_system();
   webview_error_t error = webview_destroy(context->handle);
+  caml_acquire_runtime_system();
   if (error == WEBVIEW_ERROR_OK) {
     std::vector<binding_context *> bindings;
     std::vector<pending_call_context *> pending_calls;
