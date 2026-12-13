@@ -23,6 +23,15 @@
 
 #include "webview/webview.h"
 
+#if defined(__linux__) || defined(__APPLE__)
+#define OCAML_WEBUI_SINGLE_WINDOW_PLATFORM 1
+#if defined(__linux__)
+#define OCAML_WEBUI_PLATFORM_NAME "Linux"
+#else
+#define OCAML_WEBUI_PLATFORM_NAME "macOS"
+#endif
+#endif
+
 namespace {
 
 enum lifecycle_state {
@@ -57,8 +66,8 @@ struct pending_call_context {
 static std::atomic<std::uint64_t> leaked_windows{0};
 static const std::thread::id process_initial_thread =
     std::this_thread::get_id();
-#if defined(__linux__)
-static std::atomic<unsigned int> live_linux_windows{0};
+#if defined(OCAML_WEBUI_SINGLE_WINDOW_PLATFORM)
+static std::atomic<unsigned int> live_single_windows{0};
 #endif
 
 struct window_context {
@@ -293,10 +302,21 @@ static void cancel_pending_calls(
   }
 }
 
+static webview_error_t return_response_on_ui_thread(webview_t window,
+                                                    const char *id, int status,
+                                                    const char *result);
+
 static void binding_callback(const char *id, const char *request,
                              void *argument) {
   binding_context *binding = static_cast<binding_context *>(argument);
   window_context *context = binding->window;
+  {
+    std::lock_guard<std::mutex> lock(context->dispatch_mutex);
+    if (!binding->active ||
+        context->state.load(std::memory_order_acquire) != STATE_RUNNING) {
+      return;
+    }
+  }
   caml_acquire_runtime_system();
   CAMLparam0();
   CAMLlocal4(vhandler, vid, vrequest, vresult);
@@ -326,8 +346,8 @@ static void binding_callback(const char *id, const char *request,
     // The OCaml wrapper normally converts handler exceptions into a rejected
     // Call. This is a final defensive response for exceptions in that wrapper.
     const webview_error_t response_error =
-        webview_return(context->handle, id, 1,
-                       "{\"code\":\"binding_callback_raised\"}");
+        return_response_on_ui_thread(context->handle, id, 1,
+                                     "{\"code\":\"binding_callback_raised\"}");
     if (response_error != WEBVIEW_ERROR_OK) {
       std::lock_guard<std::mutex> lock(context->dispatch_mutex);
       ++context->response_failures;
@@ -383,6 +403,27 @@ static void drain_dispatch_queue(webview_t, void *argument) {
   caml_release_runtime_system();
 }
 
+static webview_error_t return_response_on_ui_thread(webview_t window,
+                                                    const char *id, int status,
+                                                    const char *result) {
+  // webview_return always re-queues through the native event loop, even when
+  // the caller is already on the UI thread. A response queued behind native
+  // termination can capture the engine and run after webview_destroy. The raw
+  // binding only responds on the owner/UI thread, so evaluate the reply there.
+  try {
+    const std::string js =
+        "window.__webview__.onReply(" + webview::detail::json_escape(id) +
+        ", " + std::to_string(status) + ", " +
+        (result == nullptr || result[0] == '\0'
+             ? std::string("undefined")
+             : webview::detail::json_escape(result)) +
+        ")";
+    return webview_eval(window, js.c_str());
+  } catch (...) {
+    return WEBVIEW_ERROR_UNSPECIFIED;
+  }
+}
+
 static void terminate_on_ui_thread(webview_t window, void *) {
   // webview 0.12 documents terminate as background-thread safe, but its Win32
   // implementation calls PostQuitMessage, which targets the calling thread.
@@ -398,6 +439,15 @@ static void close_native_window_on_ui_thread(webview_t window, void *) {
     gtk_window_close(native_window);
   }
 }
+#elif defined(__APPLE__)
+static void close_native_window_on_ui_thread(webview_t window, void *) {
+  id native_window = static_cast<id>(webview_get_window(window));
+  if (native_window != nullptr) {
+    using close_window_fn = void (*)(id, SEL);
+    reinterpret_cast<close_window_fn>(objc_msgSend)(
+        native_window, sel_registerName("close"));
+  }
+}
 #endif
 
 } // namespace
@@ -408,35 +458,35 @@ CAMLprim value ocaml_webui_raw_create(value vdebug) {
   CAMLparam1(vdebug);
   CAMLlocal2(vwindow, vresult);
 
-#if defined(__linux__)
-  // GTK/WebKitGTK is process-global and requires UI access from the process
-  // main thread. The upstream GTK backend also owns process-global main-loop
-  // state, so keep the raw Linux contract to one live Window at a time.
+#if defined(OCAML_WEBUI_SINGLE_WINDOW_PLATFORM)
+  // GTK/WebKitGTK and Cocoa/WebKit both require UI access from the process
+  // main thread. Their upstream backends also own process-global main-loop
+  // state, so keep the raw contract to one live Window at a time.
   if (std::this_thread::get_id() != process_initial_thread) {
     vresult = caml_alloc(2, 1); // Create_error of int * string
     Store_field(vresult, 0, Val_int(WEBVIEW_ERROR_INVALID_STATE));
     Store_field(
         vresult, 1,
-        caml_copy_string(
-            "Linux Window.create must execute on the process main thread"));
+        caml_copy_string(OCAML_WEBUI_PLATFORM_NAME
+                         " Window.create must execute on the process main thread"));
     CAMLreturn(vresult);
   }
   unsigned int expected_live_windows = 0;
-  if (!live_linux_windows.compare_exchange_strong(
+  if (!live_single_windows.compare_exchange_strong(
           expected_live_windows, 1, std::memory_order_acq_rel)) {
     vresult = caml_alloc(2, 1); // Create_error of int * string
     Store_field(vresult, 0, Val_int(WEBVIEW_ERROR_INVALID_STATE));
-    Store_field(
-        vresult, 1,
-        caml_copy_string("Linux supports only one live Window at a time"));
+    Store_field(vresult, 1,
+                caml_copy_string(OCAML_WEBUI_PLATFORM_NAME
+                                 " supports only one live Window at a time"));
     CAMLreturn(vresult);
   }
 #endif
 
   webview_t handle = webview_create(Bool_val(vdebug), nullptr);
   if (handle == nullptr) {
-#if defined(__linux__)
-    live_linux_windows.store(0, std::memory_order_release);
+#if defined(OCAML_WEBUI_SINGLE_WINDOW_PLATFORM)
+    live_single_windows.store(0, std::memory_order_release);
 #endif
     vresult = caml_alloc(2, 1); // Create_error of int * string
     Store_field(vresult, 0, Val_int(WEBVIEW_ERROR_UNSPECIFIED));
@@ -458,8 +508,8 @@ CAMLprim value ocaml_webui_raw_create(value vdebug) {
   window_context *context = new (std::nothrow) window_context(handle);
   if (context == nullptr) {
     webview_destroy(handle);
-#if defined(__linux__)
-    live_linux_windows.store(0, std::memory_order_release);
+#if defined(OCAML_WEBUI_SINGLE_WINDOW_PLATFORM)
+    live_single_windows.store(0, std::memory_order_release);
 #endif
     vresult = caml_alloc(2, 1);
     Store_field(vresult, 0, Val_int(WEBVIEW_ERROR_UNSPECIFIED));
@@ -602,7 +652,12 @@ CAMLprim value ocaml_webui_raw_destroy(value vwindow) {
     CAMLreturn(alloc_invalid_state("destroy requires Created or Stopped"));
   }
 
+  // Cocoa and WebKitGTK drain the native event queue during destruction.
+  // Queued raw callbacks need the OCaml runtime lock, so do not hold it while
+  // the native destructor pumps that nested event loop.
+  caml_release_runtime_system();
   webview_error_t error = webview_destroy(context->handle);
+  caml_acquire_runtime_system();
   if (error == WEBVIEW_ERROR_OK) {
     std::vector<binding_context *> bindings;
     std::vector<pending_call_context *> pending_calls;
@@ -631,8 +686,8 @@ CAMLprim value ocaml_webui_raw_destroy(value vwindow) {
       context->handle = nullptr;
       context->state.store(STATE_DESTROYED, std::memory_order_release);
     }
-#if defined(__linux__)
-    live_linux_windows.store(0, std::memory_order_release);
+#if defined(OCAML_WEBUI_SINGLE_WINDOW_PLATFORM)
+    live_single_windows.store(0, std::memory_order_release);
 #endif
   }
   CAMLreturn(alloc_native_error(error));
@@ -988,8 +1043,8 @@ CAMLprim value ocaml_webui_raw_return(value vwindow, value vid, value vstatus,
   const webview_error_t error =
       inject_failure
           ? WEBVIEW_ERROR_UNSPECIFIED
-          : webview_return(context->handle, String_val(vid), Int_val(vstatus),
-                           String_val(vresult));
+          : return_response_on_ui_thread(context->handle, String_val(vid),
+                                         Int_val(vstatus), String_val(vresult));
   if (error != WEBVIEW_ERROR_OK) {
     std::lock_guard<std::mutex> lock(context->dispatch_mutex);
     ++context->response_failures;
@@ -1071,11 +1126,11 @@ CAMLprim value ocaml_webui_raw_post_native_close(value vwindow) {
       error = WEBVIEW_ERROR_UNSPECIFIED;
       message = "PostMessageW(WM_CLOSE) failed";
     }
-#elif defined(__linux__)
+#elif defined(__linux__) || defined(__APPLE__)
     error = webview_dispatch(context->handle,
                              close_native_window_on_ui_thread, context);
     if (error != WEBVIEW_ERROR_OK) {
-      message = "unable to dispatch gtk_window_close";
+      message = "unable to dispatch native window close";
     }
 #else
     error = WEBVIEW_ERROR_UNSPECIFIED;

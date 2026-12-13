@@ -349,3 +349,43 @@ Linuxでも順次create/destroyへ依存できる。
 GitHub ActionsのLinux jobでも`xvfb-run -a tool/run-linux-raw-gate.sh`を実行し、
 失敗時は`linux-raw-gate-logs/`をartifactとして保存する。これによりWSLg固有warningを
 CI失敗条件に含めず、GTK criticalと自動probe中断をCIで検出できる。
+
+## 追記: macOS Cocoa/WebKit gate完了（2026-12-13）
+
+macOS 26.6.2 arm64（Darwin 25.6.0、Apple clang 21.0.0、OCaml 5.4.1、Dune 3.25.0、
+Python 3.9.6）の対話GUI sessionで、Cocoa/WebKit backendを有効化し、
+`tool/run-macos-raw-gate.sh`の全工程が成功した。
+
+### macOSで必要だった修正
+
+- `lib/raw/discover.ml`がDarwinを拒否していたため、Cocoa/WebKit向けのlink flagを追加
+  - `-lc++`, `-lobjc`, `-framework WebKit`, `-framework Cocoa`
+  - pkg-configと外部WebView runtimeは不要
+- Cocoa/WebKitもprocess main threadとprocess-global app event loopを使うため、
+  Linuxと同じsingle-live-Window guardを適用
+  - `Window.create`はprocess initial threadのみ
+  - live Windowは同時1つだけ
+  - 違反はnative toolkitへ入る前に`Create/Invalid_state`
+  - 明示destroy後の順次createは許可
+- test-only native close hookにmacOS経路を追加
+  - Windows: `WM_CLOSE`
+  - Linux: `gtk_window_close`
+  - macOS: UI threadへdispatchした`NSWindow close`
+
+### macOS gateの検証範囲
+
+- `dune build @all`、headless test、TypeScript check、state machine成功
+- lifecycle、dispatch、binding、native close、abnormal cleanup、resource safety成功
+- window close stress: 20 iteration成功
+- pending Call stress: 10 cycle / 480 Call成功
+- single-window guard: 同時2つ目とworker Domainからのcreateを拒否し、
+  明示destroy後の順次createに成功
+- bridge install、手書きbridge、ATD bridge、async Command probe成功
+- 3つのPhase 1 spike成功
+- `examples/typed-hello`のautoclose smoke成功
+
+`tool/check-macos-gui-log.sh`はcritical、fatal、segmentation fault、uncaught
+JavaScript error、uncaught Cocoa exception、assertion failure、`EXC_BAD_ACCESS`を
+失敗扱いにする。今回のgateではこれらのcritical markerは出なかった。macOS gateは
+WindowServerへ接続する必要があるため、headless CIではなく対話GUI login sessionで
+実行する。

@@ -66,12 +66,12 @@ let work_count = command "work.count" ~mode:"async" ~timeout_ms:30000
 let trace_recent = command "trace.recent" ~kind:"raw_json" ~mode:"sync"
   ~ts_output_type:"TraceRecentResult"
   ~ts_type_decls:{ts|export interface TraceEvent {
-  name: string;
+  event: string;
   ts: number;
-  trace_id: string;
-  request_id: string;
+  traceId: string;
+  requestId: string;
   command: string;
-  data: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface TraceRecentResult {

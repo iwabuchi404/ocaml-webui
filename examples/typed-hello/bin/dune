@@ -24,6 +24,24 @@
  (deps ../web/main.ts)
  (action (copy ../web/main.ts main.ts)))
 
+(rule
+ (targets tsconfig.json)
+ (deps ../web/tsconfig.json)
+ (action (copy ../web/tsconfig.json tsconfig.json)))
+
+;; TypeScript typecheck alias — generated TS と handwritten UI の
+;; wire contract mismatch を esbuild transpile より前に検出する。
+(rule
+ (alias typed_hello_ts_check)
+ (targets .ts_check.stamp)
+ (deps hello.ts client.ts commands_gen.ts main.ts tsconfig.json
+   (source_tree ../web/node_modules))
+ (action
+  (progn
+   (run node ../web/node_modules/typescript/bin/tsc --strict --noEmit
+    --project .)
+   (write-file .ts_check.stamp ""))))
+
 ;; IIFE bundle — npm ci in ../web が前提
 (rule
  (targets main.bundle.js)

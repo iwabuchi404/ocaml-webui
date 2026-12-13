@@ -105,7 +105,7 @@ function buildUi() {
       const r = await invokeCommand(traceRecent, null, invokeOpts());
       out(`trace.recent -> ${r.events.length} events`);
       for (const ev of r.events.slice(-10)) {
-        out(`  ${ev.name} cmd=${ev.command} trace=${ev.trace_id}`);
+        out(`  ${ev.event} cmd=${ev.command} trace=${ev.traceId}`);
       }
     } catch (e) {
       out(`trace.recent error -> ${describeError(e)}`);

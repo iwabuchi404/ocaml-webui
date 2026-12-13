@@ -2,9 +2,9 @@
 
 Date: 2026-07-20
 
-This document records the native and build dependencies used by the Windows and
-Linux implementations. Project licensing has not yet been selected; dependency
-licenses remain governed by their respective license files.
+This document records the native and build dependencies used by the Windows,
+Linux, and macOS implementations. Project licensing has not yet been selected;
+dependency licenses remain governed by their respective license files.
 
 ## Upstream webview
 
@@ -89,3 +89,17 @@ it treats critical backend log messages, fatal errors, timeouts, and missing
 automatic-probe completion markers as failures while allowing known non-critical
 EGL/Zink and AT-SPI/dbind warnings. The Linux CI job runs the gate on ubuntu-24.04
 under Xvfb.
+
+## macOS toolchain
+
+- UI toolkit/browser engine: Cocoa and WebKit system frameworks
+- C++ compiler: C++14-capable `clang++` from the Xcode Command Line Tools
+- Objective-C runtime library: `objc`
+- Additional runtime-gate helper: Python 3 for process timeouts
+
+`lib/raw/discover.ml` detects Darwin with `uname -s` and emits `-lc++`,
+`-lobjc`, `-framework WebKit`, and `-framework Cocoa`. No pkg-config or
+third-party WebView runtime installation is required. Probes that open windows
+must run inside an interactive GUI login session. The executable gate is
+`tool/run-macos-raw-gate.sh`; it covers lifecycle, dispatch, binding, close,
+stress, bridge, async, and typed-hello smoke probes.
