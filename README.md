@@ -70,11 +70,11 @@ reference vs. plan/history documents).
 | Windows 10/11 | WebView2 | Verified; concurrent windows supported |
 | Linux (Ubuntu 24.04 / WSL2) | WebKitGTK 4.1 | Verified; **one live window at a time**, `Window.create` must run on the process initial thread |
 | Linux (non-WSL) | WebKitGTK 4.1 | Verified on an Ubuntu 22.04 VM/X11; ubuntu-24.04 CI runs the Xvfb gate |
-| macOS    | —         | Not implemented                         |
+| macOS (arm64) | Cocoa/WebKit | Verified; **one live window at a time**, `Window.create` must run on the process initial thread |
 
-The Linux restriction — one live window at a time and creation on the process
-initial thread — is frozen as the initial public contract. Sequential
-create/destroy after an explicit destroy is supported.
+The Linux and macOS restriction — one live window at a time and creation on
+the process initial thread — is frozen as the initial public contract.
+Sequential create/destroy after an explicit destroy is supported.
 
 ## Public libraries
 
@@ -134,6 +134,13 @@ required only to build `examples/typed-hello` and the TS probes.
 - dune and the matching MinGW-w64 C++ toolchain
   (`opam install dune yojson conf-c++ conf-mingw-w64-g++-x86_64`)
 
+### macOS
+
+- Cocoa/WebKit system frameworks (provided by macOS)
+- Xcode Command Line Tools with a C++14-capable `clang++`
+- Python 3 for the timeout wrapper in the optional raw runtime gate
+- an interactive GUI login session for probes that open real windows
+
 ### Linux portability verification
 
 - OCaml 5.4.x and Dune 3.18 or later
@@ -158,6 +165,12 @@ missing completion markers, while allowing WSLg's EGL/Zink fallback warnings:
 ```bash
 tool/run-linux-raw-gate.sh              # existing X display
 xvfb-run -a tool/run-linux-raw-gate.sh  # headless CI-equivalent
+```
+
+On macOS the equivalent gate must run in an interactive GUI session:
+
+```bash
+tool/run-macos-raw-gate.sh
 ```
 
 Probes that open real WebView windows run manually:

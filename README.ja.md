@@ -71,9 +71,9 @@ English docs: [README.md](README.md) /
 | Windows 10/11 | WebView2 | 検証済み。複数Window同時実行可 |
 | Linux (Ubuntu 24.04 / WSL2) | WebKitGTK 4.1 | 検証済み。**同時Windowは1つ**、`Window.create`はプロセス初期スレッド上必須 |
 | Linux (非WSL) | WebKitGTK 4.1 | Ubuntu 22.04 VM/X11で検証済み。ubuntu-24.04 CIでもXvfb gateを実行 |
-| macOS | — | 未実装 |
+| macOS (arm64) | Cocoa/WebKit | 検証済み。**同時Windowは1つ**、`Window.create`はプロセス初期スレッド上必須 |
 
-Linuxの「同時Windowは1つ、プロセス初期スレッド上でcreate」は初期公開契約として
+LinuxとmacOSの「同時Windowは1つ、プロセス初期スレッド上でcreate」は初期公開契約として
 freeze済みです。明示destroy後の順次create/destroyは利用できます。
 
 ## 公開ライブラリ
@@ -134,6 +134,13 @@ OCamlライブラリのみ使う場合はnode不要。esbuild経路が必要な�
 - dune と対応する MinGW-w64 C++ toolchain
   （`opam install dune yojson conf-c++ conf-mingw-w64-g++-x86_64`）
 
+### macOS
+
+- Cocoa/WebKit system framework（macOS付属）
+- C++14対応 `clang++` を含む Xcode Command Line Tools
+- optionalなraw runtime gateのtimeout wrapper用 Python 3
+- 実Windowを開くprobe用の対話GUI login session
+
 ### Linux 移植性検証
 
 - OCaml 5.4.x、Dune 3.18以降
@@ -158,6 +165,12 @@ WSLgのEGL/Zink fallback warningは失敗扱いにしません:
 ```bash
 tool/run-linux-raw-gate.sh          # 既存のX display
 xvfb-run -a tool/run-linux-raw-gate.sh  # headless CI相当
+```
+
+macOSでも同等のgateを実行できます。対話GUI login session内で実行してください:
+
+```bash
+tool/run-macos-raw-gate.sh
 ```
 
 実WebViewを開く個別probeは手動実行:

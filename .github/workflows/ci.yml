@@ -60,7 +60,7 @@ jobs:
 
       - name: TypeScript codec checks
         shell: bash
-        run: opam exec -- dune build @phase3_ts_check @phase3_ts_test
+        run: opam exec -- dune build @phase3_ts_check @phase3_ts_test @typed_hello_ts_check
 
       # ocaml-webui.opam is generated from dune-project; verify the
       # committed file is up to date and lint-clean.
@@ -126,7 +126,7 @@ jobs:
           path: linux-raw-gate-logs/
 
       - name: TypeScript codec checks
-        run: opam exec -- dune build @phase3_ts_check @phase3_ts_test
+        run: opam exec -- dune build @phase3_ts_check @phase3_ts_test @typed_hello_ts_check
 
       - name: opam lint
         run: opam lint ocaml-webui.opam

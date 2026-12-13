@@ -47,9 +47,9 @@ module Window : sig
 
   type config = { debug : bool }
 
-  (** Creates a native Window. On Linux the initial public contract allows
-      only one live Window at a time and requires this call to run on the
-      process initial thread; violations return [Create]/[Invalid_state]
+  (** Creates a native Window. On Linux and macOS the initial public contract
+      allows only one live Window at a time and requires this call to run on
+      the process initial thread; violations return [Create]/[Invalid_state]
       before entering the native toolkit. *)
   val create : config -> (t, Error.t) result
   val state : t -> state
@@ -189,14 +189,15 @@ module For_testing : sig
   (** Stable only for comparing callback/worker identity within one process. *)
   val current_thread_id : unit -> int
 
-  (** Whether multiple live native Windows are supported. Linux GTK currently
-      requires one live Window at a time, created on the process main thread. *)
+  (** Whether multiple live native Windows are supported. Linux GTK and macOS
+      Cocoa currently require one live Window at a time, created on the
+      process main thread. *)
   val multiple_windows_supported : unit -> bool
 
   module Native_window : sig
     (** Requests close through the real native window path: [WM_CLOSE] on
-        Windows and [gtk_window_close] on Linux. This is a verification hook,
-        not an application close API. *)
+        Windows, [gtk_window_close] on Linux, and [NSWindow close] on macOS.
+        This is a verification hook, not an application close API. *)
     val request_close : Window.t -> (unit, Error.t) result
   end
 end

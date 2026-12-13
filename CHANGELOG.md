@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- macOS backend: add Cocoa/WebKit build support, enforce the same one-live
+  Window/process-initial-thread contract as Linux, support the native-close
+  verification hook, and add an interactive macOS raw runtime gate.
+- typed-hello: align the `trace.recent` TypeScript contract with the unified
+  trace wire format and add a typecheck alias for the generated client/UI.
 - Linux backend: freeze the initial public contract as one live Window at a
   time, created on the process initial thread.
 - Linux backend: verified the raw runtime gate on a non-WSL Ubuntu VM/X11 and

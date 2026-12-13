@@ -88,17 +88,27 @@ let () =
           ] )
     | "Unix" ->
         let kernel = read_command "uname -s" in
-        if kernel <> "Linux" then
-          failwith ("unsupported Unix platform: " ^ kernel);
-        let packages = "gtk+-3.0 webkit2gtk-4.1" in
-        let pkg_c_flags =
-          read_command ("pkg-config --cflags " ^ packages) |> split_words
-        in
-        let pkg_library_flags =
-          read_command ("pkg-config --libs " ^ packages) |> split_words
-        in
-        ( common_c_flags @ pkg_c_flags,
-          [ "-lstdc++" ] @ pkg_library_flags @ [ "-ldl" ] )
+        if kernel = "Linux" then (
+          let packages = "gtk+-3.0 webkit2gtk-4.1" in
+          let pkg_c_flags =
+            read_command ("pkg-config --cflags " ^ packages) |> split_words
+          in
+          let pkg_library_flags =
+            read_command ("pkg-config --libs " ^ packages) |> split_words
+          in
+          ( common_c_flags @ pkg_c_flags,
+            [ "-lstdc++" ] @ pkg_library_flags @ [ "-ldl" ] ))
+        else if kernel = "Darwin" then
+          ( common_c_flags,
+            [
+              "-lc++";
+              "-lobjc";
+              "-framework";
+              "WebKit";
+              "-framework";
+              "Cocoa";
+            ] )
+        else failwith ("unsupported Unix platform: " ^ kernel)
     | platform -> failwith ("unsupported platform: " ^ platform)
   in
   write_sexp "c_flags.sexp" c_flags;
