@@ -1,5 +1,6 @@
 /_build/
 /_opam/
+/dist/
 /linux-raw-gate-logs/
 *.install
 node_modules/
