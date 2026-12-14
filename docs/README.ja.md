@@ -15,6 +15,10 @@
 | [dependencies.md](dependencies.md) | 各依存の出所 |
 | [webui-raw-binding-design.ja.md](webui-raw-binding-design.ja.md) / [en](webui-raw-binding-design.md) | `Webui_raw`のlifecycle/state machine設計 |
 
+## 公開準備
+
+[v0.1.0 ライブラリ公開計画](v0.1.0-release-plan.ja.md) — ランタイム安定化から外部導入テスト、GitHub Release、opam 掲載までの手順と完了条件。
+
 ## 計画書・履歴資料
 
 設計判断の記録として残す。現行仕様ではない。
