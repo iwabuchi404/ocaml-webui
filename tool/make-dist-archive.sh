@@ -51,20 +51,29 @@ done
 prefix="ocaml-webui-$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
 prefix="$(printf '%s' "$prefix" | tr -c 'A-Za-z0-9._-' '-')"
 out="${1:-dist/${prefix}.tar.gz}"
+[[ "$out" == *.tar.gz ]] || fail "output must end in .tar.gz"
+prefix="${out##*/}"
+prefix="${prefix%.tar.gz}"
+case "$prefix" in
+  ''|.|..|*\\*|*$'\n'*|*$'\r'*) fail "invalid archive directory name: $prefix" ;;
+esac
+# Escape replacement metacharacters in the literal directory name.
+transform_prefix="$(printf '%s' "$prefix" | sed 's/[&|]/\\&/g')"
 mkdir -p "$(dirname "$out")"
 
 git ls-files -z --recurse-submodules \
   | tar --null --files-from=- \
-        --transform "s|^|${prefix}/|" \
+        --transform "s|^|${transform_prefix}/|" \
         -czf "$out"
 
 # --- post-build: inspect the actual tar listing ------------------------------
 listing="$(tar -tzf "$out")"
-printf '%s\n' "$listing" | grep -qv "^${prefix}/" \
-  && fail "archive contains paths outside top-level dir $prefix/"
+while IFS= read -r entry; do
+  [[ "$entry" == "$prefix/"* ]] || fail "archive contains paths outside top-level dir $prefix/"
+done <<< "$listing"
 post_missing=()
 for f in "${required[@]}"; do
-  printf '%s\n' "$listing" | grep -qx "${prefix}/${f}" \
+  grep -Fqx -- "${prefix}/${f}" <<< "$listing" \
     || post_missing+=("$f")
 done
 if [ ${#post_missing[@]} -gt 0 ]; then
