@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## v0.1.0-rc.1
+
+Changes since the v0.1 prototype. Public APIs may change during 0.x.
+
+### Installation and compatibility
+
+- The release tarball includes the pinned webview sources. Install from the
+  extracted directory with `opam install .` without cloning submodules or
+  installing Node.js. The TypeScript examples still need Node.js and npm.
+- The [runtime guide](docs/runtime-layers.md) covers tracing, cancellation,
+  one-shot processes, supervised workers, and resource cleanup. The README
+  now distinguishes recommended, low-level, experimental, and reference APIs.
+- Use OCaml 5.4.x. Windows x86_64 and Ubuntu are the primary release targets.
+  macOS arm64 is experimental. Archive installation and external applications
+  on macOS remain unverified. Native close may retain Cocoa WebView objects;
+  late callbacks after close still need investigation.
+
+### Runtime and examples
+
+- Submit binding replies directly on the UI thread to avoid queuing work
+  against a destroyed engine. Release the OCaml runtime lock while native
+  teardown drains callbacks.
+- Strengthen the Domain exception probe and check off-main-thread Window
+  creation independently of the single-window limit.
 - macOS backend: add Cocoa/WebKit build support, enforce the same one-live
   Window/process-initial-thread contract as Linux, support the native-close
   verification hook, and add an interactive macOS raw runtime gate.
