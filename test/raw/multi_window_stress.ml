@@ -194,6 +194,14 @@ let expect_create_invalid_state label
       failwith (label ^ ": unexpectedly created a Window")
 
 let run_single_window_guard () =
+  (* 0枚時: worker Domainからのcreateはmain-thread要件で拒否される。
+     同時2枚目の拒否・破棄後の順次作成とは別に判定する。 *)
+  let worker_no_window =
+    Domain.spawn (fun () -> Webui_raw.Window.create { debug = false })
+    |> Domain.join
+  in
+  expect_create_invalid_state "worker Domain with no live Window"
+    worker_no_window;
   let window = require (Webui_raw.Window.create { debug = false }) in
   Webui_raw.Window.create { debug = false }
   |> expect_create_invalid_state "second live Window";

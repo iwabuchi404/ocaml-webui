@@ -190,47 +190,46 @@ let html ~auto_run =
     const frameStart = frames;
     const started = performance.now();
     $("status").textContent = `${label} running`;
+    let settled;
     try {
       const value = await operation();
-      if (expectRejection) throw new Error("failure case unexpectedly resolved");
-      await new Promise(requestAnimationFrame);
-      return {
-        label,
-        resolved: true,
-        durationMs: performance.now() - started,
-        maxFrameGapMs: maxGap,
-        framesDuringOperation: frames - frameStart,
-        value
-      };
+      settled = { resolved: true, value };
     } catch (error) {
-      await new Promise(requestAnimationFrame);
-      if (!expectRejection) throw error;
-      return {
-        label,
-        rejected: true,
-        durationMs: performance.now() - started,
-        maxFrameGapMs: maxGap,
-        framesDuringOperation: frames - frameStart,
-        error: errorText(error)
-      };
+      settled = { rejected: true, error: errorText(error) };
     } finally {
       measuring = false;
       setBusy(false);
     }
+    await new Promise(requestAnimationFrame);
+    const passed = expectRejection
+      ? settled.rejected === true
+      : settled.resolved === true;
+    return {
+      label,
+      ...settled,
+      passed,
+      durationMs: performance.now() - started,
+      maxFrameGapMs: maxGap,
+      framesDuringOperation: frames - frameStart
+    };
   }
 
   async function runSuccess() {
     const result = await measure("success", () => window.runInDomain(), false);
-    $("status").textContent = "success returned through UI dispatch";
-    $("status").className = "pass";
+    $("status").textContent = result.passed
+      ? "success returned through UI dispatch"
+      : "success case unexpectedly rejected";
+    $("status").className = result.passed ? "pass" : "warn";
     $("log").textContent = JSON.stringify(result, null, 2);
     return result;
   }
 
   async function runFailure() {
     const result = await measure("failure", () => window.failInDomain(), true);
-    $("status").textContent = "Domain exception became Promise rejection";
-    $("status").className = "pass";
+    $("status").textContent = result.passed
+      ? "Domain exception became Promise rejection"
+      : "failure case unexpectedly resolved";
+    $("status").className = result.passed ? "pass" : "warn";
     $("log").textContent = JSON.stringify(result, null, 2);
     return result;
   }
@@ -243,7 +242,11 @@ let html ~auto_run =
       const success = await runSuccess();
       await new Promise((resolve) => setTimeout(resolve, 150));
       const failure = await runFailure();
-      const report = { success, failure };
+      const report = {
+        success,
+        failure,
+        passed: success.passed === true && failure.passed === true
+      };
       $("log").textContent = JSON.stringify(report, null, 2);
       await window.reportProbe(report);
     } catch (error) {
@@ -308,8 +311,18 @@ let bind_failure webview =
         (Printf.sprintf ",\"case\":\"failure\",\"duration_ms\":%.3f"
            callback_duration_ms))
 
+let contains_substring ~needle s =
+  let n = String.length needle and m = String.length s in
+  let rec go i =
+    if i + n > m then false
+    else if String.sub s i n = needle then true
+    else go (i + 1)
+  in
+  go 0
+
 let run () =
   let auto_run = Array.exists (( = ) "--auto") Sys.argv in
+  let probe_failed = ref false in
   let webview = Webview.create true in
   Fun.protect
     ~finally:(fun () ->
@@ -323,12 +336,18 @@ let run () =
       Webview.bind webview "reportProbe" (fun call_id request ->
           log "browser.metrics" (Printf.sprintf ",\"args\":%S" request);
           Webview.return webview call_id 0 "null";
-          if auto_run then Webview.terminate webview);
+          if auto_run then (
+            if contains_substring ~needle:"\"passed\":false" request then (
+              probe_failed := true;
+              log "probe.failed" ",\"reason\":\"unexpected promise outcome\"")
+            else log "probe.passed" "";
+            Webview.terminate webview));
       Webview.set_html webview (html ~auto_run);
       log "webview.run" "";
       Webview.run webview;
       log "webview.run.returned" "";
-      join_domains ())
+      join_domains ());
+  if !probe_failed then exit 1
 
 let () =
   Printexc.record_backtrace true;
