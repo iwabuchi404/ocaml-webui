@@ -176,8 +176,30 @@ const result = await invokeCommand(appPing, { message: "hi" });
 ```
 
 `cancelCommand(requestId, traceId)` sends the v1 cancel envelope for an
-in-flight async request. `traceId`/`requestId` appear unchanged in the
-unified trace on the OCaml side — that's the point of the runtime.
+in-flight async request. `invokeCommand` returns only `Promise<O>`, so
+to cancel you must generate and keep the ids yourself via
+`InvokeOptions`:
+
+```ts
+const opts = { requestId: "request-1", traceId: "trace-1" };
+const p = invokeCommand(appWork, { target: 10 }, opts);
+cancelCommand(opts.requestId, opts.traceId); // e.g. on a Cancel button
+await p; // rejects with ProtocolError [cancelled]
+```
+
+`traceId`/`requestId` appear unchanged in the unified trace on the
+OCaml side — that's the point of the runtime.
+
+Two details verified against a real external app:
+
+- **TS codec field names keep the OCaml spelling** (`observed_trace_id`,
+  not `observedTraceId`). The `<json name>` annotation controls only the
+  wire format; read/write functions map between them.
+- If several error types share the same record shape (e.g. two
+  `{ code; message; retryable; category }` types), annotate the record
+  literal in the handler (`(... ) : Schema.ping_error`) — OCaml cannot
+  pick the intended type by itself. Using a variant for `code`, like the
+  typed-hello example, avoids this entirely.
 
 ## 7. What is still manual / known limits
 

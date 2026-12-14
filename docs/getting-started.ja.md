@@ -173,8 +173,29 @@ const result = await invokeCommand(appPing, { message: "hi" });
 ```
 
 `cancelCommand(requestId, traceId)` は実行中のasync requestへv1 cancel
-envelopeを送ります。`traceId`/`requestId` はOCaml側の統一traceへ
-そのまま現れます — それがこのruntimeの要点です。
+envelopeを送ります。`invokeCommand` は `Promise<O>` のみを返すため、
+cancelするには `InvokeOptions` でidを自前生成・保持します:
+
+```ts
+const opts = { requestId: "request-1", traceId: "trace-1" };
+const p = invokeCommand(appWork, { target: 10 }, opts);
+cancelCommand(opts.requestId, opts.traceId); // 例: Cancelボタンから
+await p; // ProtocolError [cancelled] で reject
+```
+
+`traceId`/`requestId` はOCaml側の統一traceへそのまま現れます —
+それがこのruntimeの要点です。
+
+外部アプリ実装で検証した2つの注意点:
+
+- **TS codecのfield名はOCaml綴りのまま** (`observed_trace_id`。
+  `observedTraceId` ではない)。`<json name>` 注釈が制御するのは
+  wire形式だけで、read/write関数が相互変換します。
+- 複数のerror型が同一record形状を持つ場合（例: 2つの
+  `{ code; message; retryable; category }`）、handler内のrecordリテラルに
+  型注釈（`(... ) : Schema.ping_error`）が必要 — OCamlは意図した型を
+  自力では選べません。typed-helloのように `code` をvariantにすれば
+  この問題自体を回避できます。
 
 ## 7. 残っている手作業 / 既知の制限
 
