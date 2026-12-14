@@ -23,6 +23,19 @@ opam install ocaml-webui
 素の `git+https` pin では `vendor/webview` submodule が取れません —
 上記のlocal-path pinを使ってください。
 
+あるいはリリースアーカイブから導入できます（git checkout不要、
+Windows + Linux / OCaml 5.4.1 で検証済み）:
+
+```bash
+tar xzf ocaml-webui-<ver>.tar.gz && cd ocaml-webui
+opam switch create . 5.4.1   # 新規switch。既存switchの再利用も可
+opam install .               # OCaml依存のみ解決 — Node.jsは不要
+```
+
+これで `opam exec -- ocaml-webui.command-gen` がswitch内どこでも
+使えます。Node.js (esbuild + typescript) が必要なのは生成TypeScriptを
+bundleするアプリ側dune ruleだけで、ライブラリ導入には不要です。
+
 ## 2. 構成
 
 ```

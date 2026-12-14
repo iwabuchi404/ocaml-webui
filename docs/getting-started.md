@@ -24,6 +24,20 @@ opam install ocaml-webui
 The plain `git+https` pin does not fetch the `vendor/webview` submodule —
 use the local-path pin above.
 
+Or install from a release archive (no git checkout needed; verified on
+Windows + Linux with OCaml 5.4.1):
+
+```bash
+tar xzf ocaml-webui-<ver>.tar.gz && cd ocaml-webui
+opam switch create . 5.4.1   # fresh switch, or reuse an existing one
+opam install .               # resolves only OCaml deps — no Node.js needed
+```
+
+`opam exec -- ocaml-webui.command-gen` then works anywhere in the
+switch. Node.js (esbuild + typescript) is needed only by the app-side
+dune rules that bundle the generated TypeScript — not by the library
+install itself.
+
 ## 2. Layout
 
 ```
