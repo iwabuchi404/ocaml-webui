@@ -6,11 +6,47 @@
 # _build/, node_modules/, local settings) are excluded by construction —
 # only `git ls-files` output is archived.
 #
+# Pre-flight checks (aborts with reason):
+#   1. uncommitted changes to tracked files  — archive must equal a commit
+#   2. submodule uninitialized or SHA mismatch — webview/owebview are required
+#   3. required files missing from the working tree
+# Post-build: the actual tar listing is checked for the required entries;
+# a failed listing leaves no distributable archive behind.
+#
 # Usage: tool/make-dist-archive.sh [output.tar.gz]
 # Prints the archive path, its file list, and a SHA-256 manifest.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+fail() { echo "make-dist-archive: ERROR: $*" >&2; exit 1; }
+
+# --- pre-flight 1: tracked files must be clean -------------------------------
+dirty="$(git status --porcelain -uno)"
+[ -z "$dirty" ] || fail "uncommitted changes to tracked files:
+$dirty"
+
+# --- pre-flight 2: submodules initialized at the recorded SHA ----------------
+sub_bad="$(git submodule status | awk '$1 ~ /^[-+]/')"
+[ -z "$sub_bad" ] || fail "submodule not at the recorded commit (- = uninitialized, + = SHA mismatch):
+$sub_bad"
+
+# --- pre-flight 3: required source files present -----------------------------
+required=(
+  ocaml-webui.opam
+  LICENSE
+  vendor/webview/core/include/webview/webview.h
+  vendor/webview/LICENSE
+  vendor/owebview/vendor/webview.h
+  vendor/owebview/LICENSE
+  vendor/webview2-sdk-1.0.1150.38/include/WebView2.h
+  vendor/webview2-sdk-1.0.1150.38/LICENSE.txt
+)
+missing=()
+for f in "${required[@]}"; do
+  [ -f "$f" ] || missing+=("$f")
+done
+[ ${#missing[@]} -eq 0 ] || fail "required files missing: ${missing[*]}"
 
 prefix="ocaml-webui-$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
 prefix="$(printf '%s' "$prefix" | tr -c 'A-Za-z0-9._-' '-')"
@@ -21,6 +57,20 @@ git ls-files -z --recurse-submodules \
   | tar --null --files-from=- \
         --transform "s|^|${prefix}/|" \
         -czf "$out"
+
+# --- post-build: inspect the actual tar listing ------------------------------
+listing="$(tar -tzf "$out")"
+printf '%s\n' "$listing" | grep -qv "^${prefix}/" \
+  && fail "archive contains paths outside top-level dir $prefix/"
+post_missing=()
+for f in "${required[@]}"; do
+  printf '%s\n' "$listing" | grep -qx "${prefix}/${f}" \
+    || post_missing+=("$f")
+done
+if [ ${#post_missing[@]} -gt 0 ]; then
+  rm -f "$out"
+  fail "archive missing required entries (removed $out): ${post_missing[*]}"
+fi
 
 sha256sum "$out" | tee "$out.sha256"
 git ls-files -z --recurse-submodules | tr '\0' '\n' > "$out.files"
