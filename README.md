@@ -70,11 +70,17 @@ reference vs. plan/history documents).
 | Windows 10/11 | WebView2 | Verified; concurrent windows supported |
 | Linux (Ubuntu 24.04 / WSL2) | WebKitGTK 4.1 | Verified; **one live window at a time**, `Window.create` must run on the process initial thread |
 | Linux (non-WSL) | WebKitGTK 4.1 | Verified on an Ubuntu 22.04 VM/X11; ubuntu-24.04 CI runs the Xvfb gate |
-| macOS (arm64) | Cocoa/WebKit | Verified; **one live window at a time**, `Window.create` must run on the process initial thread |
+| macOS (arm64) | Cocoa/WebKit | **Experimental**; launch/response/close verified in-repo, but archive install + external-app verification not yet done. **One live window at a time**, `Window.create` must run on the process initial thread |
 
 The Linux and macOS restriction — one live window at a time and creation on
 the process initial thread — is frozen as the initial public contract.
 Sequential create/destroy after an explicit destroy is supported.
+
+macOS is marked **Experimental** for v0.1.0: in-repo verification covered
+launch, response, and close, but the distribution-archive install, the
+external-app run, and the investigation of possible WebView reference
+retention / delayed callbacks after a native close have not been performed.
+Windows x86_64 and Ubuntu are the verified platforms.
 
 ## Public libraries
 

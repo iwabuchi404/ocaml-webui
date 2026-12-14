@@ -25,10 +25,13 @@ The plain `git+https` pin does not fetch the `vendor/webview` submodule —
 use the local-path pin above.
 
 Or install from a release archive (no git checkout needed; verified on
-Windows + Linux with OCaml 5.4.1):
+Windows + Linux with OCaml 5.4.1). The tarball extracts to a directory
+with the same name as the archive minus `.tar.gz` — substitute the
+archive you downloaded:
 
 ```bash
-tar xzf ocaml-webui-<ver>.tar.gz && cd ocaml-webui
+dist=ocaml-webui-v0.1.0-rc.1   # archive file name without .tar.gz
+tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # fresh switch, or reuse an existing one
 opam install .               # resolves only OCaml deps — no Node.js needed
 ```
@@ -226,6 +229,10 @@ Two details verified against a real external app:
   are minted on the JS side and passed through, but JS-side events are
   not recorded.
 - Linux backend initial public contract: one live Window at a time, create on the initial thread.
+- macOS arm64 is **Experimental** in v0.1.0 — launch/response/close verified
+  in-repo only; archive install and external-app runs are unverified, and
+  WebView reference retention after a native close is uninvestigated.
+  Windows x86_64 and Ubuntu are the verified platforms.
 - `commands_gen.ts` imports `./client.js` — keep the emitted client named
   `client.ts` in the same output directory.
 - Generated `commands_gen.ml` module name is `Commands_gen`; make sure it

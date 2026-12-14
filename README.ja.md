@@ -71,10 +71,15 @@ English docs: [README.md](README.md) /
 | Windows 10/11 | WebView2 | 検証済み。複数Window同時実行可 |
 | Linux (Ubuntu 24.04 / WSL2) | WebKitGTK 4.1 | 検証済み。**同時Windowは1つ**、`Window.create`はプロセス初期スレッド上必須 |
 | Linux (非WSL) | WebKitGTK 4.1 | Ubuntu 22.04 VM/X11で検証済み。ubuntu-24.04 CIでもXvfb gateを実行 |
-| macOS (arm64) | Cocoa/WebKit | 検証済み。**同時Windowは1つ**、`Window.create`はプロセス初期スレッド上必須 |
+| macOS (arm64) | Cocoa/WebKit | **Experimental**。リポジトリ内で起動・応答・終了は確認済みだが、アーカイブ導入・外部アプリ検証は未実施。**同時Windowは1つ**、`Window.create`はプロセス初期スレッド上必須 |
 
 LinuxとmacOSの「同時Windowは1つ、プロセス初期スレッド上でcreate」は初期公開契約として
 freeze済みです。明示destroy後の順次create/destroyは利用できます。
+
+v0.1.0ではmacOSを **Experimental** とします。リポジトリ内検証では起動・応答・
+終了を確認済みですが、配布アーカイブからの導入、外部アプリでの実行、
+native close後のWebView参照残留・遅延callbackの調査は未実施です。
+検証済みの公開区分はWindows x86_64とUbuntuです。
 
 ## 公開ライブラリ
 

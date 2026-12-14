@@ -24,10 +24,13 @@ opam install ocaml-webui
 上記のlocal-path pinを使ってください。
 
 あるいはリリースアーカイブから導入できます（git checkout不要、
-Windows + Linux / OCaml 5.4.1 で検証済み）:
+Windows + Linux / OCaml 5.4.1 で検証済み）。tarballはアーカイブ名から
+`.tar.gz` を除いた同名のディレクトリへ展開されます — 取得した
+アーカイブ名に合わせてください:
 
 ```bash
-tar xzf ocaml-webui-<ver>.tar.gz && cd ocaml-webui
+dist=ocaml-webui-v0.1.0-rc.1   # アーカイブ名から .tar.gz を除いたもの
+tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # 新規switch。既存switchの再利用も可
 opam install .               # OCaml依存のみ解決 — Node.jsは不要
 ```
@@ -219,6 +222,9 @@ await p; // ProtocolError [cancelled] で reject
 - 統一traceが記録するのはOCaml側のイベントのみ。`traceId`/`requestId`
   はJS側で生成されて受け渡されるが、JS側の出来事そのものは記録されない。
 - Linux backendの初期公開契約: 同時にliveにできるWindowは1つ、初期thread上で作成。
+- macOS arm64はv0.1.0では **Experimental** — リポジトリ内で起動・応答・終了は
+  確認済みだが、アーカイブ導入と外部アプリ実行は未検証、native close後の
+  WebView参照残留も未調査。検証済み公開区分はWindows x86_64とUbuntu。
 - `commands_gen.ts` は `./client.js` をimport — emit clientは同一
   出力dirで `client.ts` の名前にすること。
 - 生成 `commands_gen.ml` のmodule名は `Commands_gen` — executableの
