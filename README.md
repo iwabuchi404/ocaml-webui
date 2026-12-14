@@ -91,6 +91,24 @@ Sequential create/destroy after an explicit destroy is supported.
 | `ocaml-webui.bridge-baseline` | Handwritten bridge — **reference/comparison only**, not the recommended path |
 | `ocaml-webui.command-gen`  | Executable: manifest → OCaml + TS codegen                       |
 
+### API stability and public surface
+
+| Tier | Modules | Contract |
+|---|---|---|
+| Recommended path | `bridge-atd`, `command-gen`, emitted `client.ts` | The documented way to build apps |
+| Low-level building blocks | `raw`, `async`, `trace` | Public but beneath the recommended path |
+| Experimental | `worker`, `exec`, `resource` | Working but most likely to change |
+| Reference only | `bridge-baseline`, `command-schema` | Kept for comparison/tests — not for new apps |
+
+- `commands.ml` is a **restricted declaration syntax** read by
+  `command-gen` — it is parsed, not compiled (see
+  [getting-started.md](docs/getting-started.md)). The JSON manifest
+  remains the underlying IR (`--manifest`).
+- The **protocol v1 envelope** is the wire contract between the emitted
+  `client.ts` and `bridge-atd`. Wire-breaking changes will bump the
+  protocol number and are announced in the changelog; OCaml/TS APIs may
+  still change during 0.x.
+
 Layer-by-layer usage (trace/async/exec/worker/resource and how they
 compose): [docs/runtime-layers.md](docs/runtime-layers.md).
 

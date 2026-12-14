@@ -91,6 +91,23 @@ freeze済みです。明示destroy後の順次create/destroyは利用できま�
 | `ocaml-webui.bridge-baseline` | 手書きbridge — **参考・比較用のみ**。推奨経路ではない |
 | `ocaml-webui.command-gen` | 実行ファイル: manifest → OCaml + TS コード生成 |
 
+### API の安定性と公開範囲
+
+| 区分 | モジュール | 位置づけ |
+|---|---|---|
+| 推奨経路 | `bridge-atd`、`command-gen`、emitされる`client.ts` | アプリを作る文書化された経路 |
+| 低レベル部品 | `raw`、`async`、`trace` | 公開だが推奨経路より下位 |
+| 実験的 | `worker`、`exec`、`resource` | 動作するが最も変更の可能性が高い |
+| 参考のみ | `bridge-baseline`、`command-schema` | 比較・テスト用 — 新規アプリ向けではない |
+
+- `commands.ml` は `command-gen` が読む**制限宣言構文** — parseは
+  されるがcompileはされない（[getting-started.ja.md](docs/getting-started.ja.md)
+  参照）。JSON manifestは中間表現として残る（`--manifest`）。
+- **protocol v1 envelope** が emit `client.ts` と `bridge-atd` の間の
+  wire上の契約。wireを壊す変更はprotocol番号を上げてchangelogで告知する。
+  OCaml/TSのAPIは0.xの間は変更の可能性がある。
+
+
 各レイヤーの使い方（trace/async/exec/worker/resourceの組み合わせ）:
 [docs/runtime-layers.ja.md](docs/runtime-layers.ja.md)。
 
