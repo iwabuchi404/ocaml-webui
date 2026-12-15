@@ -81,6 +81,12 @@ v0.1.0ではmacOSを **Experimental** とします。リポジトリ内検証で
 native close後のWebView参照残留・遅延callbackの調査は未実施です。
 検証済みの公開区分はWindows x86_64とUbuntuです。
 
+## ライセンス
+
+ocaml-webui 本体は [MIT](LICENSE) です。同梱する webview は MIT、
+WebView2 SDK ヘッダーは BSD 3-Clause です。
+[第三者ライセンスと再配布時の注意](docs/dependencies.md)も参照してください。
+
 ## 公開ライブラリ
 
 | ライブラリ | 用途 |
@@ -165,7 +171,7 @@ OCamlライブラリのみ使う場合はnode不要。esbuild経路が必要な�
 
 ### Linux 移植性検証
 
-- OCaml 5.4.x、Dune 3.18以降
+- OCaml 5.4以降、Dune 3.18以降
 - Yojson 3.0以降
 - C++14コンパイラと `pkg-config`
 - GTK 3 / WebKitGTK 4.1 開発パッケージ

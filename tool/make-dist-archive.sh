@@ -8,7 +8,7 @@
 #
 # Pre-flight checks (aborts with reason):
 #   1. uncommitted changes to tracked files  — archive must equal a commit
-#   2. submodule uninitialized or SHA mismatch — webview/owebview are required
+#   2. required webview submodule uninitialized or SHA mismatch
 #   3. required files missing from the working tree
 # Post-build: the actual tar listing is checked for the required entries;
 # a failed listing leaves no distributable archive behind.
@@ -27,7 +27,7 @@ dirty="$(git status --porcelain -uno)"
 $dirty"
 
 # --- pre-flight 2: submodules initialized at the recorded SHA ----------------
-sub_bad="$(git submodule status | awk '$1 ~ /^[-+]/')"
+sub_bad="$(git submodule status -- vendor/webview | awk '$1 ~ /^[-+]/')"
 [ -z "$sub_bad" ] || fail "submodule not at the recorded commit (- = uninitialized, + = SHA mismatch):
 $sub_bad"
 
@@ -37,8 +37,6 @@ required=(
   LICENSE
   vendor/webview/core/include/webview/webview.h
   vendor/webview/LICENSE
-  vendor/owebview/vendor/webview.h
-  vendor/owebview/LICENSE
   vendor/webview2-sdk-1.0.1150.38/include/WebView2.h
   vendor/webview2-sdk-1.0.1150.38/LICENSE.txt
 )
@@ -61,8 +59,13 @@ esac
 transform_prefix="$(printf '%s' "$prefix" | sed 's/[&|]/\\&/g')"
 mkdir -p "$(dirname "$out")"
 
+# Read committed bytes so a Windows checkout cannot ship CRLF shebangs.
+stage="$(mktemp -d)"
+trap 'rm -rf -- "$stage"' EXIT
+git -c core.autocrlf=false archive HEAD | tar -xf - -C "$stage"
+git -C vendor/webview -c core.autocrlf=false archive HEAD | tar -xf - -C "$stage/vendor/webview"
 git ls-files -z --recurse-submodules \
-  | tar --null --files-from=- \
+  | tar -C "$stage" --null --files-from=- \
         --transform "s|^|${transform_prefix}/|" \
         -czf "$out"
 

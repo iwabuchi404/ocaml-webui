@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Support OCaml 5.5 in the command generator. Reject unsupported type
+  declarations with a source location instead of a pattern-match failure.
+
+- Install upstream webview and WebView2 SDK notices under
+  `share/ocaml-webui/`. Remove the unused owebview submodule and its D3 demo.
+  Preserve LF line endings in shell scripts.
+- Limit opam availability to Linux, macOS and x86_64 Windows. The Windows
+  build uses the MinGW-w64 toolchain.
+- Fix the generated handler field and async cancellation examples in both
+  getting-started guides.
+
 ## v0.1.0-rc.1
 
 Changes since the v0.1 prototype. Public APIs may change during 0.x.

@@ -33,13 +33,16 @@ archive you downloaded:
 dist=ocaml-webui-v0.1.0-rc.1   # archive file name without .tar.gz
 tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # fresh switch, or reuse an existing one
-opam install .               # resolves only OCaml deps — no Node.js needed
+opam install .               # native prerequisites apply; no Node.js needed
 ```
 
 `opam exec -- ocaml-webui.command-gen` then works anywhere in the
 switch. Node.js (esbuild + typescript) is needed only by the app-side
 dune rules that bundle the generated TypeScript — not by the library
 install itself.
+
+For the consumer build, run `opam install atdml atdts` in the same switch.
+The example generates OCaml `app_ping` and TS `appPing` from `app.ping`.
 
 ## 2. Layout
 
@@ -119,6 +122,11 @@ whatever `<json name="...">` says.
 (rule (targets myapp.ts)
   (deps ../schema/myapp.ts)
   (action (copy ../schema/myapp.ts myapp.ts)))
+
+(executable
+ (name main)
+ (modules main commands_gen)
+ (libraries myapp_schema ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.trace))
 ```
 
 ```lisp
@@ -139,9 +147,9 @@ whatever `<json name="...">` says.
 (library (name myapp_schema) (libraries yojson) (modules myapp))
 ```
 
-All generated files live under `_build/` — do not emit into your source
-tree, and run `dune build` before opening the project in a TS editor so
-the generated imports resolve.
+Run `opam exec -- dune build bin/main.exe bin/client.ts bin/myapp.ts bin/commands_gen.ts`.
+The files appear in `_build/default/bin/`. For bundling, copy the UI source
+next to them with a Dune rule as in [typed-hello](../examples/typed-hello/bin/dune).
 
 ## 5. Handlers (`bin/main.ml`)
 
@@ -167,7 +175,7 @@ let () =
     | Ok w -> w | Error e -> failwith (Webui_raw.Error.to_string e)
   in
   (match Bridge.install ~trace:trace_sink window
-           ~commands:(Commands_gen.commands { Commands_gen.ping = ping_handler })
+           ~commands:(Commands_gen.commands { Commands_gen.app_ping = ping_handler })
    with Ok _ -> () | Error _ -> assert false);
   (* set_html with the esbuild bundle, then Window.run / destroy *)
   ()
@@ -176,8 +184,8 @@ let () =
 - sync (`~mode:"sync"`) handler: `context -> input -> responder -> unit`
 - async (`~mode:"async"`) handler: `context -> input -> responder ->
   cancellation_token -> unit` — runs on a worker domain; poll the token
-  at checkpoints; return without responding to let the bridge reject with
-  `cancelled`. `~timeout_ms` acts as a watchdog.
+  at checkpoints. Returning with an outstanding response triggers
+  `handler_returned_without_response`. JS cancellation uses `cancelled` and the watchdog uses `timeout`.
 
 ## 6. TypeScript (`web/main.ts`)
 
@@ -198,8 +206,11 @@ to cancel you must generate and keep the ids yourself via
 `InvokeOptions`:
 
 ```ts
+// examples/typed-hello (separate async example)
+import { invokeCommand, cancelCommand } from "./client.js";
+import { workCount } from "./commands_gen.js";
 const opts = { requestId: "request-1", traceId: "trace-1" };
-const p = invokeCommand(appWork, { target: 10 }, opts);
+const p = invokeCommand(workCount, { target: 100, delay_ms: 50 }, opts);
 cancelCommand(opts.requestId, opts.traceId); // e.g. on a Cancel button
 await p; // rejects with ProtocolError [cancelled]
 ```

@@ -82,6 +82,12 @@ external-app run, and the investigation of possible WebView reference
 retention / delayed callbacks after a native close have not been performed.
 Windows x86_64 and Ubuntu are the verified platforms.
 
+## License
+
+ocaml-webui is [MIT licensed](LICENSE). The bundled webview sources use MIT
+and the WebView2 SDK header uses BSD 3-Clause. See the
+[third-party notices and redistribution terms](docs/dependencies.md).
+
 ## Public libraries
 
 | Library                    | Purpose                                                        |
@@ -167,7 +173,7 @@ required only to build `examples/typed-hello` and the TS probes.
 
 ### Linux portability verification
 
-- OCaml 5.4.x and Dune 3.18 or later
+- OCaml 5.4 or later and Dune 3.18 or later
 - Yojson 3.0 or later
 - a C++14 compiler and `pkg-config`
 - GTK 3 and WebKitGTK 4.1 development packages

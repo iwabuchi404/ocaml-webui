@@ -1,6 +1,6 @@
 # Runtime layers: trace / async / exec / worker / resource
 
-Usage guide for the four layers beyond the bridge. These compose: the
+Usage guide for the five layers beyond the bridge. These compose: the
 bridge hands every handler a `context` (`trace_id`/`request_id`) and a
 `cancellation_token` (async Commands); `exec` and `worker` accept both
 so external work joins the same trace and honours the same cancellation;
@@ -26,12 +26,12 @@ let sink, snapshot = Webui_trace.ring_buffer ~capacity:512
 (* Bridge.install ~trace:sink window ... — bridge events flow in. *)
 
 (* Custom events join the same trace by reusing the handler context: *)
-let handler (context : Bridge.context) request responder =
+let log_provider (context : Webui_bridge_atd.context) ~elapsed ~name =
   sink
     (Webui_trace.make ~name:"provider_completed"
        ~trace_id:context.trace_id ~request_id:context.request_id
        ~command:context.command
-       ~data:[ "ms", `Float elapsed; "provider", `String name ])
+       ~data:[ "ms", `Float elapsed; "provider", `String name ] ())
 ```
 
 - `Webui_trace.stderr_sink` — one JSON object per line on stderr.
@@ -49,13 +49,12 @@ Async Command handlers run on a worker domain and receive a
 ```ocaml
 let handler _context (request : Schema.work_request) responder token =
   (* poll the token at your checkpoints *)
-  if Webui_async.is_cancelled token then () (* return w/o responding:
-                                               bridge rejects "cancelled" *)
+  if Webui_async.is_cancelled token then () (* stop work after cancellation *)
   else ...
 ```
 
 - `~timeout_ms` on the Command declaration acts as a watchdog — it cancels
-  the token; it does not kill your domain, so checkpoints are required.
+  the token and attempts a timeout response. The domain still needs checkpoints.
 - `Webui_async.cancel_reason` returns `` `Js_cancel | `Timeout | `Window_close ``.
 - Also provides `spawn`/`await`, `parallel`, `sleep_ms` for fan-out inside
   a handler (e.g. querying several providers concurrently — see
@@ -70,12 +69,13 @@ persistent process use `worker` instead.
 match
   Webui_exec.run
     ~argv:[ cli_path; "--output-format"; "json" ]
-    ~stdin:"/usage\n" ~timeout_ms:20_000 ?token
+    ~stdin:"/usage\n" ~timeout_ms:20_000 ~token
     ~trace:sink ~trace_id:context.trace_id ()
 with
 | Ok { Webui_exec.status = Webui_exec.Exited 0; stdout; _ } -> parse stdout
 | Ok c -> (* non-zero exit is NOT an error — app decides *) ...
-| Error (Webui_exec.Timeout p) -> (* killed + reaped; p.stdout is partial *)
+| Error (Webui_exec.Timeout p) -> handle_timeout p.stdout p.stderr
+| Error err -> handle_error err
 ```
 
 - argv goes to the OS directly — **no shell**, so no quoting/escaping bugs
@@ -96,7 +96,7 @@ let worker =
   match
     Webui_worker.spawn ~name:"codex"
       ~argv:[ "codex"; "app-server"; "--stdio" ]
-      ~restart:(Webui_worker.On_crash 1)
+      ~trace:sink ~restart:(Webui_worker.On_crash 1)
       ~scope:(Webui_resource.Window window) ()
   with Ok w -> w | Error _ -> unavailable ()
 
@@ -132,10 +132,10 @@ subscriptions, temp files.
 let conn =
   Webui_resource.register ~kind:"socket" ~name:"metrics"
     ~scope:(Webui_resource.Window window)
-    ~release:(fun () -> close fd) ()
+    ~release:(fun () -> Unix.close fd) ()
 
-Webui_resource.release conn            (* idempotent, runs once *)
-ignore (Webui_resource.revoke_scope (Webui_resource.Window window))
+let () = Webui_resource.release conn            (* idempotent, runs once *)
+let () = ignore (Webui_resource.revoke_scope (Webui_resource.Window window))
 ```
 
 - `App` — released at explicit revoke / `Worker.shutdown_all`.
@@ -148,14 +148,14 @@ ignore (Webui_resource.revoke_scope (Webui_resource.Window window))
 
 ## 6. Composing them (real pattern)
 
-The AI Usage Monitor dogfooding app threads all four:
+The AI Usage Monitor dogfooding app threads all five:
 
 1. `ring_buffer ~capacity:512` sink → `Bridge.install ~trace`.
 2. `usage.refresh` async handler gets `token`; passes it to
    `Webui_exec.run` / `Webui_worker.request` per provider — JS cancel,
    watchdog timeout, and window close propagate into external processes.
 3. Provider workers are spawned `~scope:(Webui_resource.Window window)`
-   so closing the window kills them.
+   so a successful Window.destroy kills them.
 4. `provider_completed` custom events reuse `context.trace_id`, so the
    JS `invoke` → handler → provider process spans read as one trace in
    the `trace.recent` debug Command.

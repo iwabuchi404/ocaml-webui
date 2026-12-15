@@ -17,6 +17,8 @@
 
 ## 公開準備
 
+[opam 掲載準備](opam-submission.ja.md) — 投稿規則、互換性とライセンスの確認、申請用ファイルの生成手順、PR 本文案。
+
 [v0.1.0 ライブラリ公開計画](v0.1.0-release-plan.ja.md) — ランタイム安定化から外部導入テスト、GitHub Release、opam 掲載までの手順と完了条件。
 
 [v0.1.0-rc.1 公開前の修正と再検証](v0.1.0-rc-review-fixes.ja.md) — Step 5 のレビューで残った4件と、修正後の確認手順。

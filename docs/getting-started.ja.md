@@ -32,12 +32,15 @@ Windows + Linux / OCaml 5.4.1 で検証済み）。tarballはアーカイブ名�
 dist=ocaml-webui-v0.1.0-rc.1   # アーカイブ名から .tar.gz を除いたもの
 tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # 新規switch。既存switchの再利用も可
-opam install .               # OCaml依存のみ解決 — Node.jsは不要
+opam install .               # OS側の開発環境は必要。Node.jsは不要
 ```
 
 これで `opam exec -- ocaml-webui.command-gen` がswitch内どこでも
 使えます。Node.js (esbuild + typescript) が必要なのは生成TypeScriptを
 bundleするアプリ側dune ruleだけで、ライブラリ導入には不要です。
+
+外部アプリのビルドには同じ switch で `opam install atdml atdts` を実行してください。
+以下の例では `app.ping` から OCaml の `app_ping` と TS の `appPing` が生成されます。
 
 ## 2. 構成
 
@@ -116,6 +119,11 @@ field名は両言語ともOCaml `snake_case`。wire上のJSONは
 (rule (targets myapp.ts)
   (deps ../schema/myapp.ts)
   (action (copy ../schema/myapp.ts myapp.ts)))
+
+(executable
+ (name main)
+ (modules main commands_gen)
+ (libraries myapp_schema ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.trace))
 ```
 
 ```lisp
@@ -136,8 +144,9 @@ field名は両言語ともOCaml `snake_case`。wire上のJSONは
 (library (name myapp_schema) (libraries yojson) (modules myapp))
 ```
 
-生成物は全て `_build/` 配下 — source treeへはemitしないでください。
-TS editorでimport解決させるには先に `dune build` が必要です。
+`opam exec -- dune build bin/main.exe bin/client.ts bin/myapp.ts bin/commands_gen.ts` で
+`_build/default/bin/` に生成します。バンドル時は [typed-hello](../examples/typed-hello/bin/dune)
+と同様に Dune rule で UI のソースを生成物と同じ場所にコピーします。
 
 ## 5. Handler（`bin/main.ml`）
 
@@ -163,7 +172,7 @@ let () =
     | Ok w -> w | Error e -> failwith (Webui_raw.Error.to_string e)
   in
   (match Bridge.install ~trace:trace_sink window
-           ~commands:(Commands_gen.commands { Commands_gen.ping = ping_handler })
+           ~commands:(Commands_gen.commands { Commands_gen.app_ping = ping_handler })
    with Ok _ -> () | Error _ -> assert false);
   (* esbuild bundleをset_htmlし、Window.run / destroy へ *)
   ()
@@ -172,8 +181,8 @@ let () =
 - sync（`~mode:"sync"`）handler: `context -> input -> responder -> unit`
 - async（`~mode:"async"`）handler: `context -> input -> responder ->
   cancellation_token -> unit` — worker domain上で実行。checkpointで
-  tokenをpoll。応答せずreturnするとbridgeが `cancelled` でreject。
-  `~timeout_ms` はwatchdogとして働く。
+  tokenを確認します。未完了のまま戻ると `handler_returned_without_response` になります。
+  JS からの取消は `cancelled`、watchdog による期限切れは `timeout` です。
 
 ## 6. TypeScript（`web/main.ts`）
 
@@ -193,8 +202,11 @@ envelopeを送ります。`invokeCommand` は `Promise<O>` のみを返すため
 cancelするには `InvokeOptions` でidを自前生成・保持します:
 
 ```ts
+// examples/typed-hello (separate async example)
+import { invokeCommand, cancelCommand } from "./client.js";
+import { workCount } from "./commands_gen.js";
 const opts = { requestId: "request-1", traceId: "trace-1" };
-const p = invokeCommand(appWork, { target: 10 }, opts);
+const p = invokeCommand(workCount, { target: 100, delay_ms: 50 }, opts);
 cancelCommand(opts.requestId, opts.traceId); // 例: Cancelボタンから
 await p; // ProtocolError [cancelled] で reject
 ```

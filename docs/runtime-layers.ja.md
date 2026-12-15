@@ -1,6 +1,6 @@
 # Runtimeレイヤー: trace / async / exec / worker / resource
 
-bridgeの外側にある4層の利用ガイド。これらは組み合わさる: bridgeは
+bridgeの外側にある5層の利用ガイド。これらは組み合わさる: bridgeは
 全handlerへ`context`（`trace_id`/`request_id`）と`cancellation_token`
 （async Command）を渡し、`exec`/`worker`はその両方を受け取れるため
 外部処理が同一trace・同一cancelへ合流する。workerは`resource` scopeへ
@@ -25,12 +25,12 @@ let sink, snapshot = Webui_trace.ring_buffer ~capacity:512
 (* Bridge.install ~trace:sink window ... — bridgeイベントが流れ込む *)
 
 (* 独自イベントもhandler contextを引き継げば同一traceに合流する: *)
-let handler (context : Bridge.context) request responder =
+let log_provider (context : Webui_bridge_atd.context) ~elapsed ~name =
   sink
     (Webui_trace.make ~name:"provider_completed"
        ~trace_id:context.trace_id ~request_id:context.request_id
        ~command:context.command
-       ~data:[ "ms", `Float elapsed; "provider", `String name ])
+       ~data:[ "ms", `Float elapsed; "provider", `String name ] ())
 ```
 
 - `Webui_trace.stderr_sink` — stderrへ1行1 JSON。
@@ -48,12 +48,11 @@ async Commandのhandlerはworker domain上で動き、`cancellation_token`
 ```ocaml
 let handler _context (request : Schema.work_request) responder token =
   (* checkpointでtokenをpollする *)
-  if Webui_async.is_cancelled token then () (* 応答せずreturn:
-                                               bridgeが"cancelled"でreject *)
+  if Webui_async.is_cancelled token then () (* stop work after cancellation *)
   else ...
 ```
 
-- 宣言の`~timeout_ms`はwatchdog — tokenをcancelするだけでdomainは
+- 宣言の`~timeout_ms`はwatchdog — tokenをcancelし、timeout応答を試みる。domainは
   killしないので、checkpointでのpollが必須。
 - `Webui_async.cancel_reason`は `` `Js_cancel | `Timeout | `Window_close ``。
 - `spawn`/`await`、`parallel`、`sleep_ms`もあり、handler内での
@@ -68,12 +67,13 @@ one-shotの`spawn → communicate → reap`。CLI起動用。常駐プロセス�
 match
   Webui_exec.run
     ~argv:[ cli_path; "--output-format"; "json" ]
-    ~stdin:"/usage\n" ~timeout_ms:20_000 ?token
+    ~stdin:"/usage\n" ~timeout_ms:20_000 ~token
     ~trace:sink ~trace_id:context.trace_id ()
 with
 | Ok { Webui_exec.status = Webui_exec.Exited 0; stdout; _ } -> parse stdout
 | Ok c -> (* 非0終了はerrorではない — 意味はアプリ側が決める *) ...
-| Error (Webui_exec.Timeout p) -> (* kill+reap済み。p.stdoutに部分出力 *)
+| Error (Webui_exec.Timeout p) -> handle_timeout p.stdout p.stderr
+| Error err -> handle_error err
 ```
 
 - argvはOSへ直接渡す — **shellを経由しない**ので引用・escapeの
@@ -94,7 +94,7 @@ let worker =
   match
     Webui_worker.spawn ~name:"codex"
       ~argv:[ "codex"; "app-server"; "--stdio" ]
-      ~restart:(Webui_worker.On_crash 1)
+      ~trace:sink ~restart:(Webui_worker.On_crash 1)
       ~scope:(Webui_resource.Window window) ()
   with Ok w -> w | Error _ -> unavailable ()
 
@@ -128,10 +128,10 @@ subscription、一時ファイル。
 let conn =
   Webui_resource.register ~kind:"socket" ~name:"metrics"
     ~scope:(Webui_resource.Window window)
-    ~release:(fun () -> close fd) ()
+    ~release:(fun () -> Unix.close fd) ()
 
-Webui_resource.release conn            (* 冪等、1回だけ実行 *)
-ignore (Webui_resource.revoke_scope (Webui_resource.Window window))
+let () = Webui_resource.release conn            (* 冪等、1回だけ実行 *)
+let () = ignore (Webui_resource.revoke_scope (Webui_resource.Window window))
 ```
 
 - `App` — 明示的revoke / `Worker.shutdown_all`で解放。
@@ -145,14 +145,14 @@ ignore (Webui_resource.revoke_scope (Webui_resource.Window window))
 
 ## 6. 組み合わせ（実例パターン）
 
-dogfoodingアプリ（AI Usage Monitor）が4層を繋いでいる形:
+dogfoodingアプリ（AI Usage Monitor）が5層を繋いでいる形:
 
 1. `ring_buffer ~capacity:512`のsink → `Bridge.install ~trace`。
 2. `usage.refresh`のasync handlerが`token`を受け取り、provider毎に
    `Webui_exec.run`/`Webui_worker.request`へ渡す — JS cancel、
    watchdog timeout、window closeが外部プロセスまで伝播する。
 3. provider workerは`~scope:(Webui_resource.Window window)`でspawnし、
-   window closeでkillされる。
+   Window.destroy 成功後に kill される。
 4. `provider_completed`独自イベントが`context.trace_id`を引き継ぐため、
    JS `invoke` → handler → providerプロセスまでが`trace.recent`
    debug Commandで1本のtraceとして読める。

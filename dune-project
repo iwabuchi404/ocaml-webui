@@ -14,7 +14,7 @@
  (source (github iwabuchi404/ocaml-webui))
  (documentation "https://github.com/iwabuchi404/ocaml-webui/tree/main/docs")
  (depends
-  (ocaml (and (>= "5.4") (< "5.5")))
+  (ocaml (>= "5.4"))
   dune
   (yojson (>= "3.0"))
   (atd (and (>= "4.2") :build))

@@ -11,7 +11,7 @@ homepage: "https://github.com/iwabuchi404/ocaml-webui"
 doc: "https://github.com/iwabuchi404/ocaml-webui/tree/main/docs"
 bug-reports: "https://github.com/iwabuchi404/ocaml-webui/issues"
 depends: [
-  "ocaml" {>= "5.4" & < "5.5"}
+  "ocaml" {>= "5.4"}
   "dune" {>= "3.18"}
   "yojson" {>= "3.0"}
   "atd" {>= "4.2" & build}
@@ -37,6 +37,9 @@ build: [
 ]
 dev-repo: "git+https://github.com/iwabuchi404/ocaml-webui.git"
 x-maintenance-intent: ["(latest)"]
+available: [
+  os = "linux" | os = "macos" | (os = "win32" & arch = "x86_64")
+]
 depexts: [
   # os-family "debian" covers Debian, Ubuntu and derivatives (Mint, etc.)
   ["build-essential" "pkg-config" "libgtk-3-dev" "libwebkit2gtk-4.1-dev"]

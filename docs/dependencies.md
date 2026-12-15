@@ -1,10 +1,13 @@
 # Dependency provenance
 
-Date: 2026-07-20
+Updated 2026-12-15
 
 This document records the native and build dependencies used by the Windows,
-Linux, and macOS implementations. Project licensing has not yet been selected;
-dependency licenses remain governed by their respective license files.
+Linux, and macOS implementations. The project's own code is released under
+the [MIT license](https://github.com/iwabuchi404/ocaml-webui/blob/main/LICENSE). The source archive preserves third-party
+license files. Installed copies are in the switch's `share/ocaml-webui/`
+directory alongside this document. Retain the applicable notices when
+redistributing code or binaries.
 
 ## Upstream webview
 
@@ -14,7 +17,7 @@ dependency licenses remain governed by their respective license files.
 - Pinned revision: `0.12.0-55-gcbbdee4`
 - Commit: `cbbdee44afff22867de9fd88a9fc8350d9bdd399`
 - Local path: `vendor/webview`
-- License: MIT (`vendor/webview/LICENSE`)
+- License: MIT (`vendor/webview/LICENSE`, installed as `LICENSE-webview`)
 - Role: pinned C/C++ WebView abstraction used directly by `Webui_raw`
 
 The project owns the OCaml FFI, lifecycle, dispatch queue, callback roots, and
@@ -30,27 +33,30 @@ dependency remains reproducible despite the lack of a newer upstream release.
 
 - Version: `1.0.1150.38`
 - Local path: `vendor/webview2-sdk-1.0.1150.38`
-- License: `vendor/webview2-sdk-1.0.1150.38/LICENSE.txt`
+- License: BSD 3-Clause terms in `vendor/webview2-sdk-1.0.1150.38/LICENSE.txt`
+  (installed as `LICENSE-WebView2-SDK.txt`). For binary redistribution,
+  reproduce the copyright, conditions and disclaimer in the accompanying
+  documentation or materials. The license also restricts endorsements.
+- Source: [Microsoft.Web.WebView2 1.0.1150.38](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.1150.38).
+  The Windows checkout matched the NuGet header and license byte for byte
+  on 2026-12-15. Git stores the header with LF line endings. The archive's
+  header matches the original after normalizing CRLF to LF.
 - Role: header required by the pinned webview 0.12 Windows backend
 
 The Microsoft Edge WebView2 Runtime is a system prerequisite and is not
 distributed by this repository.
 
-## owebview reference
+## Historical notices for v0.1.0-rc.1
 
-- Project: `korkorran/owebview`
-- Commit: `57e78514bd9e4f32dcd99f1e8cacece69c25327c`
-- Local path: `vendor/owebview`
-- License: `vendor/owebview/LICENSE`
-- Role: historical/reference implementation; not a build dependency
-
-All Phase 1 spikes now use `Webui_raw` directly. No project-owned Dune target
-copies, patches, compiles, or links owebview's stubs. The submodule remains only
-to preserve the provenance of the original experiments and API comparison.
+The rc.1 source archive included the former
+[owebview reference submodule](https://github.com/korkorran/owebview/tree/57e78514bd9e4f32dcd99f1e8cacece69c25327c)
+under its MIT license and a demo containing [D3 7.9.0](https://github.com/d3/d3/blob/v7.9.0/LICENSE)
+under the ISC license. The submodule and its demos were removed after rc.1.
+Neither was linked into the runtime.
 
 ## Windows build toolchain
 
-- OCaml: `5.4.x`, project-local opam switch
+- OCaml: 5.4 or later (Windows validation used 5.4.1), project-local opam switch
 - Dune: `>= 3.18`
 - C compiler: MinGW-w64 matching the OCaml switch
 - C++ compiler package: `conf-mingw-w64-g++-x86_64`

@@ -1,3 +1,6 @@
+available: [
+  os = "linux" | os = "macos" | (os = "win32" & arch = "x86_64")
+]
 depexts: [
   # os-family "debian" covers Debian, Ubuntu and derivatives (Mint, etc.)
   ["build-essential" "pkg-config" "libgtk-3-dev" "libwebkit2gtk-4.1-dev"]

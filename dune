@@ -1,1 +1,9 @@
 (vendored_dirs vendor)
+
+(install
+ (section share)
+ (package ocaml-webui)
+ (files
+  (vendor/webview/LICENSE as LICENSE-webview)
+  (vendor/webview2-sdk-1.0.1150.38/LICENSE.txt as LICENSE-WebView2-SDK.txt)
+  (docs/dependencies.md as dependencies.md)))

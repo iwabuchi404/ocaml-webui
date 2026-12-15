@@ -167,8 +167,10 @@ let atd_of_type_decl (td : type_declaration) : string =
           fail td.ptype_loc.loc_start
             "abstract type declarations without a manifest are not \
              supported")
-  | Ptype_open ->
-      fail td.ptype_loc.loc_start "open types are not supported"
+  (* Includes open types and, from OCaml 5.5, external declarations. *)
+  | _ ->
+      fail td.ptype_loc.loc_start
+        "unsupported type declaration: expected a record, variant or alias"
 
 (* ─── command宣言 → manifest IR ─── *)
 

@@ -17,6 +17,8 @@ records. Dates in filenames are plan-time, not implementation-time.
 
 ## Plans and history
 
+[opam submission preparation (Japanese)](opam-submission.ja.md) includes the verification record and a draft PR.
+
 Kept as design rationale; not current specifications.
 
 | Doc | Contents |
