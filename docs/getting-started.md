@@ -30,7 +30,7 @@ with the same name as the archive minus `.tar.gz` — substitute the
 archive you downloaded:
 
 ```bash
-dist=ocaml-webui-v0.1.0-rc.1   # archive file name without .tar.gz
+dist=ocaml-webui-v0.1.0   # archive file name without .tar.gz
 tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # fresh switch, or reuse an existing one
 opam install .               # native prerequisites apply; no Node.js needed

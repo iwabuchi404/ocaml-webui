@@ -29,7 +29,7 @@ Windows + Linux / OCaml 5.4.1 で検証済み）。tarballはアーカイブ名�
 アーカイブ名に合わせてください:
 
 ```bash
-dist=ocaml-webui-v0.1.0-rc.1   # アーカイブ名から .tar.gz を除いたもの
+dist=ocaml-webui-v0.1.0   # アーカイブ名から .tar.gz を除いたもの
 tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # 新規switch。既存switchの再利用も可
 opam install .               # OS側の開発環境は必要。Node.jsは不要

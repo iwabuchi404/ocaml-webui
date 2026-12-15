@@ -6,10 +6,9 @@ An OCaml application runtime for desktop WebView UIs — typed commands,
 structured errors, cooperative cancellation, and a single trace spanning
 JavaScript → OCaml → workers.
 
-> **Status: documented prototype (v0.1).** APIs are not frozen, and this is
-> not yet a general-purpose framework. The typed-command generation path
-> below is the intended way to use it; everything else is reference material
-> or internals.
+> **[v0.1.0](https://github.com/iwabuchi404/ocaml-webui/releases/tag/v0.1.0)** is available as a source release.
+> Start with the [typed command guide](docs/getting-started.md).
+> APIs may change during 0.x.
 
 ## What it is
 

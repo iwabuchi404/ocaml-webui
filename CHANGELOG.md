@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.1.0 (2026-12-15)
+
 - Support OCaml 5.5 in the command generator. Reject unsupported type
   declarations with a source location instead of a pattern-match failure.
 

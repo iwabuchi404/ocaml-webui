@@ -4,9 +4,9 @@
 Command、構造化エラー、協調キャンセル、そして JavaScript → OCaml →
 Worker をまたぐ単一トレース。
 
-> **現状: documented prototype (v0.1)** — APIは未凍結で、まだ汎用
-> フレームワークではありません。下記の型付きCommand生成経路が想定する
-> 使い方であり、それ以外は参考資料・内部実装です。
+> **[v0.1.0](https://github.com/iwabuchi404/ocaml-webui/releases/tag/v0.1.0)** のソースアーカイブを公開しています。
+> 初めて使う方は[型付きCommandの導入ガイド](docs/getting-started.ja.md)をご覧ください。
+> 0.x 系では API が変更される可能性があります。
 
 ## これは何か
 
