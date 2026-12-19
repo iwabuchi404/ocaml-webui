@@ -17,6 +17,8 @@
 
 ## 公開準備
 
+[改名手順書](rename-plan.ja.md) — 名称の確定、互換性、利用側の移行、新版公開、既存の opam PR 更新。
+
 [opam 掲載準備](opam-submission.ja.md) — 投稿規則、互換性とライセンスの確認、申請用ファイルの生成手順、PR 本文案。
 
 [v0.1.0 ライブラリ公開計画](v0.1.0-release-plan.ja.md) — ランタイム安定化から外部導入テスト、GitHub Release、opam 掲載までの手順と完了条件。
