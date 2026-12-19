@@ -21,4 +21,6 @@
   (atdml (and (>= "4.2") :build))
   (atdts (and (>= "4.2") :build))
   conf-c++
+  (conf-pkg-config (and :build (= :os "linux")))
+  (conf-gtk3-webkit (= :os "linux"))
   (conf-mingw-w64-g++-x86_64 (and (= :os "win32") (= :arch "x86_64")))))

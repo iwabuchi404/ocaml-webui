@@ -22,7 +22,9 @@
   助言には人間が回答する。下の本文案を使う場合も AI 支援の明記を残す。
 - Windows は x86_64 MinGW-w64 を想定。Linux は GTK 3 と WebKitGTK 4.1、
   macOS は Cocoa/WebKit が必要。macOS arm64 は Experimental。
-  Linux の depexts は Debian 系、Fedora、Arch 系を記載。Ubuntu 以外、
+  [PR #31487](https://github.com/ocaml/opam-repository/pull/31487) では Linux の依存を
+  `conf-pkg-config` と `conf-gtk3-webkit` 経由に変更した。公開済みの 0.1.0
+  アーカイブ内には変更前の depexts が残る。申請ファイルを再生成する場合はこの差分を維持する。Ubuntu 以外、
   Windows MSVC、Intel Mac の動作実績は今回の検証に含めない。
 - [依存関係とライセンス](dependencies.md)を参照。プロジェクト本体の MIT を維持。
   webview と WebView2 SDK の通知をインストール対象に追加した。
@@ -79,22 +81,16 @@ opam lint "$dest/opam"
 
 - [ ] 正式版で日英ガイドのファイル名と CHANGELOG を更新し、配布前のクリーンビルドを再実施する。
 - [ ] 取得した正式版と生成した opam を照合する。既存 pin がない環境で導入、外部アプリの生成とビルドを確認する。
-- [ ] PR の差分は `packages/ocaml-webui/ocaml-webui.0.1.0/opam` のみとし、公開承認後に提出する。
+- [ ] PR の差分は `packages/ocaml-webui/ocaml-webui.0.1.0/opam` のみとする。本文はメンテナー本人が最終確認・編集し、本人が提出する。
 - [ ] 公式 CI の失敗を確認し、掲載後に新規 switch で `opam update` と `opam install ocaml-webui` を再確認する。
 
 ## PR 本文案
 
 **Title** — New package ocaml-webui.0.1.0
 
-ocaml-webui provides a native WebView binding and generates typed OCaml
-handlers and TypeScript command descriptors for desktop applications.
+[英語の本文案を編集する](opam-pr-draft.md)
 
-The release asset bundles pinned webview headers. The library builds without
-Node.js. Windows uses x86_64 MinGW-w64, Linux uses GTK 3 and WebKitGTK 4.1,
-and macOS support is experimental.
-
-We request the existing name because consumers already use the
-`ocaml-webui.*` Dune libraries and the `ocaml-webui.command-gen` executable.
-Maintainer contact: @iwabuchi404.
-
-This submission was prepared with AI assistance.
+第7項の「接頭辞を外すと別のものを想起させる場合」を根拠に相談する。
+`webui` では [webui-dev/webui](https://github.com/webui-dev/webui) のバインディングと
+混同され得る。実際の依存先は [webview/webview](https://github.com/webview/webview)。
+既存の Dune 名と CLI の一貫性は補足理由。例外の適用はレビューでの個別判断となる。

@@ -87,7 +87,7 @@ jobs:
           dune-cache: true
 
       # opam install resolves depexts (GTK 3 / WebKitGTK 4.1 dev
-      # packages) declared in the generated opam file.
+      # packages) through conf-gtk3-webkit and conf-gtk3.
       - name: Install OCaml dependencies
         run: |
           sudo apt-get update
