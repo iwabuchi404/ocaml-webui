@@ -4,8 +4,8 @@ Updated 2026-12-15
 
 This document records the native and build dependencies used by the Windows,
 Linux, and macOS implementations. The project's own code is released under
-the [MIT license](https://github.com/iwabuchi404/ocaml-webui/blob/main/LICENSE). The source archive preserves third-party
-license files. Installed copies are in the switch's `share/ocaml-webui/`
+the [MIT license](https://github.com/iwabuchi404/typed-webview/blob/main/LICENSE). The source archive preserves third-party
+license files. Installed copies are in the switch's `share/typed-webview/`
 directory alongside this document. Retain the applicable notices when
 redistributing code or binaries.
 
@@ -64,7 +64,7 @@ Neither was linked into the runtime.
   `user32`, and `version`
 
 The selected compiler, include paths, and link flags are encoded by the shared
-`lib/raw/dune` build rule. The focused spikes link `ocaml-webui.raw` and retain
+`lib/raw/dune` build rule. The focused spikes link `typed-webview.raw` and retain
 only their measurement logic and historical results.
 
 ## Linux portability toolchain

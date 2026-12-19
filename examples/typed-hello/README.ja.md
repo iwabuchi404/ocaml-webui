@@ -1,6 +1,6 @@
 # examples/typed-hello
 
-宣言駆動Commandパイプラインの参照実装 — ocaml-webui上にアプリを
+宣言駆動Commandパイプラインの参照実装 — TypedWebView上にアプリを
 作るときの想定経路。
 
 ```

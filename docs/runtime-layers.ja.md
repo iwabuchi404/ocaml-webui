@@ -14,7 +14,7 @@ JS invoke ──> bridge ──context(trace_id, request_id)──> handler
                      └─ trace sink <── exec_*/worker_*/resource_* イベント
 ```
 
-## 1. Trace（`ocaml-webui.trace`）
+## 1. Trace（`typed-webview.trace`）
 
 1イベント = 1件のflat `event` record。spanは意図的にモデル化しない
 （cancel/timeout/close経路ではend eventが来ないことがあるため、
@@ -40,7 +40,7 @@ let log_provider (context : Webui_bridge_atd.context) ~elapsed ~name =
 - runtimeがemitするイベント名: bridgeイベントに加え `exec_*`、
   `worker_*`、`resource_*`（各`.mli`に一覧あり）。
 
-## 2. Async（`ocaml-webui.async`）
+## 2. Async（`typed-webview.async`）
 
 async Commandのhandlerはworker domain上で動き、`cancellation_token`
 を受け取る:
@@ -58,7 +58,7 @@ let handler _context (request : Schema.work_request) responder token =
 - `spawn`/`await`、`parallel`、`sleep_ms`もあり、handler内での
   fan-out（複数provider並列照会など — `ai-usage-monitor`参照）に使える。
 
-## 3. Exec（`ocaml-webui.exec`）
+## 3. Exec（`typed-webview.exec`）
 
 one-shotの`spawn → communicate → reap`。CLI起動用。常駐プロセスは
 `worker`を使う。
@@ -83,7 +83,7 @@ with
 - `~max_output_bytes`はstdout+stderrの上限（既定16 MiB）。
 - `~trace`/`~trace_id`で`exec_*`イベントを親traceへ合流させる。
 
-## 4. Worker（`ocaml-webui.worker`）
+## 4. Worker（`typed-webview.worker`）
 
 stdin/stdout上でline-delimited JSON-RPCを話す常駐子プロセス。
 requestは数値idで多重化され、reader domainが応答を振り分け、
@@ -119,7 +119,7 @@ let result =
 - アプリ終了時の`shutdown_all ()`は全live workerをkillし`App` scope
   をrevokeする。
 
-## 5. Resource（`ocaml-webui.resource`）
+## 5. Resource（`typed-webview.resource`）
 
 明示的lifecycleを持つもの全般のregistry — worker、handle、
 subscription、一時ファイル。

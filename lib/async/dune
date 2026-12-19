@@ -1,4 +1,4 @@
 (library
  (name webui_async)
- (public_name ocaml-webui.async)
+ (public_name typed-webview.async)
  (libraries threads.posix))

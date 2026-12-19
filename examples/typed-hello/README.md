@@ -1,7 +1,7 @@
 # examples/typed-hello
 
 The reference app for the declaration-driven Command pipeline — the
-intended way to build on ocaml-webui.
+intended way to build on TypedWebView.
 
 ```
 bin/commands.ml ──command-gen --decl──> hello.atd ──atdml/atdts──> OCaml + TS codecs

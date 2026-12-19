@@ -37,13 +37,13 @@ let echo_command =
 
 let html = {html|<!doctype html>
 <meta charset="utf-8">
-<title>ocaml-webui minimal</title>
+<title>TypedWebView minimal</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 2rem; }
   button { padding: .4rem 1rem; }
   pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; }
 </style>
-<h1>ocaml-webui — minimal (raw protocol)</h1>
+<h1>TypedWebView — minimal (raw protocol)</h1>
 <p>Sends a hand-built protocol v1 envelope to the "echo" Command.</p>
 <button id="send">invoke echo</button>
 <pre id="out"></pre>
@@ -80,7 +80,7 @@ let () =
        failwith ("duplicate command: " ^ name)
    | Error (Bridge.Raw_error error) ->
        failwith (Webui_raw.Error.to_string error));
-  require (Webui_raw.Window.set_title window "ocaml-webui minimal");
+  require (Webui_raw.Window.set_title window "TypedWebView minimal");
   require (Webui_raw.Window.set_size window ~width:640 ~height:480 Initial);
   require (Webui_raw.Window.set_html window html);
   require (Webui_raw.Window.run window);

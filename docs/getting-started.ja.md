@@ -1,4 +1,4 @@
-# はじめに — ocaml-webuiをライブラリとして使う
+# はじめに — typed-webviewをライブラリとして使う
 
 新規アプリの想定経路: OCaml宣言ファイル（`commands.ml`）→ 生成
 `.atd`スキーマ + codec + OCaml登録コード + 生成TypeScript client。
@@ -13,11 +13,11 @@
 ## 1. インストール
 
 ```bash
-git clone --recurse-submodules https://github.com/iwabuchi404/ocaml-webui.git
-cd ocaml-webui
+git clone --recurse-submodules https://github.com/iwabuchi404/typed-webview.git
+cd typed-webview
 opam switch create . 5.4.1
-opam pin add ocaml-webui .
-opam install ocaml-webui
+opam pin add typed-webview .
+opam install typed-webview
 ```
 
 素の `git+https` pin では `vendor/webview` submodule が取れません —
@@ -29,13 +29,13 @@ Windows + Linux / OCaml 5.4.1 で検証済み）。tarballはアーカイブ名�
 アーカイブ名に合わせてください:
 
 ```bash
-dist=ocaml-webui-v0.1.0   # アーカイブ名から .tar.gz を除いたもの
+dist=typed-webview-v0.1.1   # アーカイブ名から .tar.gz を除いたもの
 tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # 新規switch。既存switchの再利用も可
 opam install .               # OS側の開発環境は必要。Node.jsは不要
 ```
 
-これで `opam exec -- ocaml-webui.command-gen` がswitch内どこでも
+これで `opam exec -- typed-webview.command-gen` がswitch内どこでも
 使えます。Node.js (esbuild + typescript) が必要なのは生成TypeScriptを
 bundleするアプリ側dune ruleだけで、ライブラリ導入には不要です。
 
@@ -108,12 +108,12 @@ field名は両言語ともOCaml `snake_case`。wire上のJSONは
  (targets myapp.atd commands_gen.ml commands_gen.ts)
  (deps commands.ml)
  (action
-  (run ocaml-webui.command-gen --decl commands.ml --atd myapp.atd
+  (run typed-webview.command-gen --decl commands.ml --atd myapp.atd
    --ocaml commands_gen.ml --ts commands_gen.ts)))
 
 ;; canonical runtime client（emitされたファイルは編集しない）
 (rule (targets client.ts)
-  (action (run ocaml-webui.command-gen --emit-client client.ts)))
+  (action (run typed-webview.command-gen --emit-client client.ts)))
 
 ;; schema libraryのTS codecをbuild dirへ
 (rule (targets myapp.ts)
@@ -123,7 +123,7 @@ field名は両言語ともOCaml `snake_case`。wire上のJSONは
 (executable
  (name main)
  (modules main commands_gen)
- (libraries myapp_schema ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.trace))
+ (libraries myapp_schema typed-webview.raw typed-webview.bridge-atd typed-webview.trace))
 ```
 
 ```lisp

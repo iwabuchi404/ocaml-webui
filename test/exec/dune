@@ -7,4 +7,4 @@
  (name exec_test)
  (modules exec_test)
  (deps ./exec_probe.exe)
- (libraries unix yojson ocaml-webui.async ocaml-webui.trace ocaml-webui.exec))
+ (libraries unix yojson typed-webview.async typed-webview.trace typed-webview.exec))

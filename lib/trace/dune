@@ -1,4 +1,4 @@
 (library
  (name webui_trace)
- (public_name ocaml-webui.trace)
+ (public_name typed-webview.trace)
  (libraries unix yojson))

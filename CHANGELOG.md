@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v0.1.1 — rename to TypedWebView
+
+- Renamed the project to **TypedWebView** (`typed-webview`) per the opam
+  naming policy. Repository, opam package, Dune public libraries
+  (`typed-webview.*`), and the CLI (`typed-webview.command-gen`) use the
+  new name. OCaml module names (`Webui_*`), the `__ocaml_webui_invoke`
+  JS global, FFI symbols, protocol v1, Command names/payloads, and the
+  trace format are unchanged — consumer source code needs no edits; only
+  build wiring (dune `libraries`, `run` rules, opam pin) changes.
+- Install notices under `share/typed-webview/` (was `share/ocaml-webui/`).
+- Linux system dependencies now resolve via `conf-gtk3-webkit` and
+  `conf-pkg-config` instead of a fixed `depexts` list (same approach as
+  the opam-repository submission).
+
 ## v0.1.0 (2026-12-15)
 
 - Support OCaml 5.5 in the command generator. Reject unsupported type

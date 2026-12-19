@@ -1,9 +1,9 @@
 (executable
  (name main)
  (modules main bundle_embed)
- (libraries unix threads yojson ocaml-webui.raw ocaml-webui.async
-   ocaml-webui.trace ocaml-webui.resource ocaml-webui.command-schema
-   ocaml-webui.bridge-atd))
+ (libraries unix threads yojson typed-webview.raw typed-webview.async
+   typed-webview.trace typed-webview.resource typed-webview.command-schema
+   typed-webview.bridge-atd))
 
 ;; Copy generated TS codec from command_schema library
 (rule

@@ -7,7 +7,7 @@
                     内容を返す debug用 Command
 
    Commandのwire名・codec・登録listは bin/commands.ml (SSOT) から
-   ocaml-webui.command-gen が生成する commands_gen.ml が全て担う。
+   typed-webview.command-gen が生成する commands_gen.ml が全て担う。
    人が書くのは handlers record への handler 実装だけ。 *)
 
 module Bridge = Webui_bridge_atd
@@ -87,7 +87,7 @@ let trace_recent_handler _context () responder =
 let html =
   Printf.sprintf {html|<!doctype html>
 <meta charset="utf-8">
-<title>ocaml-webui typed-hello</title>
+<title>TypedWebView typed-hello</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 2rem; }
   h2 { margin-top: 1.5rem; }
@@ -117,7 +117,7 @@ let () =
        failwith ("duplicate command: " ^ name)
    | Error (Bridge.Raw_error error) ->
        failwith (Webui_raw.Error.to_string error));
-  require (Webui_raw.Window.set_title window "ocaml-webui typed-hello");
+  require (Webui_raw.Window.set_title window "TypedWebView typed-hello");
   require (Webui_raw.Window.set_size window ~width:720 ~height:560 Initial);
   require (Webui_raw.Window.set_html window html);
   (* dev検証フック: OCAML_WEBUI_EXAMPLE_AUTOCLOSE_MS=<ms> で

@@ -5,4 +5,4 @@
 (executable
  (name main)
  (modules main)
- (libraries unix threads yojson ocaml-webui.raw ocaml-webui.bridge-atd))
+ (libraries unix threads yojson typed-webview.raw typed-webview.bridge-atd))

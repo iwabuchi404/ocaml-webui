@@ -1,6 +1,6 @@
 (* examples/typed-hello — Command + schema宣言 (SSOT)
    このファイルは parse されるが compile はされない。
-   ocaml-webui.command-gen --decl が
+   typed-webview.command-gen --decl が
      - type 宣言   → schema/hello.atd 経由で OCaml/TS codec (atdml/atdts)
      - command宣言 → commands_gen.ml / commands_gen.ts
    を生成する。wire名は snake_case → camelCase / CamelCase → snake_case に

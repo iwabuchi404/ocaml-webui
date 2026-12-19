@@ -1,6 +1,6 @@
 # examples/minimal
 
-The smallest possible ocaml-webui app: no npm, no code generation.
+The smallest possible TypedWebView app: no npm, no code generation.
 
 The OCaml side registers a single `"echo"` Command with a passthrough
 codec (`Yojson.Safe.t` in, `Yojson.Safe.t` out). The JS side — inline in
@@ -22,4 +22,4 @@ request/response envelopes.
 ## Files
 
 - `main.ml` — everything: window, command, embedded HTML.
-- `dune` — just `ocaml-webui.raw` + `ocaml-webui.bridge-atd`.
+- `dune` — just `TypedWebView.raw` + `TypedWebView.bridge-atd`.

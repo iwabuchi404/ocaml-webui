@@ -1,6 +1,6 @@
 (* Command manifest — Command SSOT生成器の入力 (Phase 1 PoC)
 
-   アプリ側が commands.json として記述し、ocaml-webui.command-gen が
+   アプリ側が commands.json として記述し、typed-webview.command-gen が
    OCaml登録コードとTS descriptorを生成する。
    将来のOCaml宣言起点（Phase 2）ではこの中間表現を維持したまま
    入力形式だけ差し替える。 *)

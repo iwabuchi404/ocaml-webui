@@ -33,7 +33,7 @@ $sub_bad"
 
 # --- pre-flight 3: required source files present -----------------------------
 required=(
-  ocaml-webui.opam
+  typed-webview.opam
   LICENSE
   vendor/webview/core/include/webview/webview.h
   vendor/webview/LICENSE
@@ -46,7 +46,7 @@ for f in "${required[@]}"; do
 done
 [ ${#missing[@]} -eq 0 ] || fail "required files missing: ${missing[*]}"
 
-prefix="ocaml-webui-$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
+prefix="typed-webview-$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
 prefix="$(printf '%s' "$prefix" | tr -c 'A-Za-z0-9._-' '-')"
 out="${1:-dist/${prefix}.tar.gz}"
 [[ "$out" == *.tar.gz ]] || fail "output must end in .tar.gz"

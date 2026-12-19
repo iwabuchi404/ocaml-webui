@@ -1,12 +1,12 @@
 # commands.json — Command manifest reference
 
-Input to `ocaml-webui.command-gen`. One manifest entry per Command; the
+Input to `typed-webview.command-gen`. One manifest entry per Command; the
 generator emits OCaml registration (`--ocaml`), TypeScript descriptors
 (`--ts`), and the canonical runtime client (`--emit-client`).
 
 ```
-ocaml-webui.command-gen --manifest <json> --ocaml <out.ml> --ts <out.ts> [--emit-client <out.ts>]
-ocaml-webui.command-gen --emit-client <out.ts>
+typed-webview.command-gen --manifest <json> --ocaml <out.ml> --ts <out.ts> [--emit-client <out.ts>]
+typed-webview.command-gen --emit-client <out.ts>
 ```
 
 Schema: `tool/command_gen/command_manifest.atd`.

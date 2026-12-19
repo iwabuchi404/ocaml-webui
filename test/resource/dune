@@ -2,5 +2,5 @@
  (name resource_test)
  (modules resource_test)
  (deps ../worker/echo_worker.exe)
- (libraries unix yojson ocaml-webui.raw ocaml-webui.resource ocaml-webui.trace
-   ocaml-webui.worker))
+ (libraries unix yojson typed-webview.raw typed-webview.resource typed-webview.trace
+   typed-webview.worker))

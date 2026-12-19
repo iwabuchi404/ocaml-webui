@@ -13,7 +13,7 @@ Target: Windows / OCaml 5.4 / WebView2 first
 The component is named **Webui_raw**.
 
 - OCaml module: `Webui_raw`
-- Dune public library name: `ocaml-webui.raw`
+- Dune public library name: `typed-webview.raw`
 - Source directory: `lib/raw/`
 - Native stub prefix: `ocaml_webui_raw_*`
 

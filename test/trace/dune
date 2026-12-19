@@ -1,3 +1,3 @@
 (test
  (name webui_trace_test)
- (libraries unix yojson ocaml-webui.trace))
+ (libraries unix yojson typed-webview.trace))

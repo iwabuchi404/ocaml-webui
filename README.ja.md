@@ -1,17 +1,23 @@
-# ocaml-webui
+# TypedWebView
 
 デスクトップWebView UIのためのOCamlアプリケーションランタイム — 型付き
 Command、構造化エラー、協調キャンセル、そして JavaScript → OCaml →
 Worker をまたぐ単一トレース。
 
-> **[v0.1.0](https://github.com/iwabuchi404/ocaml-webui/releases/tag/v0.1.0)** のソースアーカイブを公開しています。
+> **改名:** このプロジェクトは `v0.1.0` まで `ocaml-webui` でした。`v0.1.1` から
+> リポジトリ・opam パッケージ・Dune ライブラリ（`typed-webview.*`）・
+> CLI（`typed-webview.command-gen`）は新しい名前を使います。
+> OCaml モジュール名（`Webui_*`）、JS bridge global、protocol v1、
+> wire形式は不変です。[移行](#ocaml-webui-からの移行)を参照。
+>
+> **[v0.1.0](https://github.com/iwabuchi404/typed-webview/releases/tag/v0.1.0)** のソースアーカイブを公開しています（旧名の下で）。
 > 初めて使う方は[型付きCommandの導入ガイド](docs/getting-started.ja.md)をご覧ください。
 > 0.x 系では API が変更される可能性があります。
 
 ## これは何か
 
 Commandを一度だけ定義します — 制限OCaml構文の宣言ファイル
-（`commands.ml`。新規アプリはこれが推奨入力）— `ocaml-webui.command-gen`
+（`commands.ml`。新規アプリはこれが推奨入力）— `typed-webview.command-gen`
 がbridgeの両側を生成します：
 
 - OCaml: `handlers` record（handler欠落は**コンパイルエラー**）、codec、
@@ -28,8 +34,8 @@ domain、外部プロセスまで追従します — 層ごとのログではな
 ## クイックスタート
 
 ```bash
-git clone --recurse-submodules https://github.com/iwabuchi404/ocaml-webui.git
-cd ocaml-webui
+git clone --recurse-submodules https://github.com/iwabuchi404/typed-webview.git
+cd typed-webview
 opam switch create . 5.4.1
 opam install . --deps-only   # または下記のpin手順
 cd examples/typed-hello/web && npm ci && cd ../..
@@ -83,7 +89,7 @@ native close後のWebView参照残留・遅延callbackの調査は未実施で�
 
 ## ライセンス
 
-ocaml-webui 本体は [MIT](LICENSE) です。同梱する webview は MIT、
+TypedWebView 本体は [MIT](LICENSE) です。同梱する webview は MIT、
 WebView2 SDK ヘッダーは BSD 3-Clause です。
 [第三者ライセンスと再配布時の注意](docs/dependencies.md)も参照してください。
 
@@ -91,16 +97,16 @@ WebView2 SDK ヘッダーは BSD 3-Clause です。
 
 | ライブラリ | 用途 |
 |---|---|
-| `ocaml-webui.raw` | 自前のネイティブWebViewバインディング: Windowライフサイクル、binding、Call |
-| `ocaml-webui.bridge-atd` | 型付きCommand bridge — 主経路 |
-| `ocaml-webui.async` | Domainベースの非同期処理、cancel token、並列結果収集 |
-| `ocaml-webui.trace` | 統一トレースイベント + ring buffer |
-| `ocaml-webui.exec` | one-shot外部プロセス実行（timeout/cancel/上限） |
-| `ocaml-webui.worker` | 永続NDJSON supervised worker |
-| `ocaml-webui.resource` | ライフサイクル連動のリソース管理 |
-| `ocaml-webui.command-schema` | spike共用のATDスキーマ。参考用 |
-| `ocaml-webui.bridge-baseline` | 手書きbridge — **参考・比較用のみ**。推奨経路ではない |
-| `ocaml-webui.command-gen` | 実行ファイル: manifest → OCaml + TS コード生成 |
+| `typed-webview.raw` | 自前のネイティブWebViewバインディング: Windowライフサイクル、binding、Call |
+| `typed-webview.bridge-atd` | 型付きCommand bridge — 主経路 |
+| `typed-webview.async` | Domainベースの非同期処理、cancel token、並列結果収集 |
+| `typed-webview.trace` | 統一トレースイベント + ring buffer |
+| `typed-webview.exec` | one-shot外部プロセス実行（timeout/cancel/上限） |
+| `typed-webview.worker` | 永続NDJSON supervised worker |
+| `typed-webview.resource` | ライフサイクル連動のリソース管理 |
+| `typed-webview.command-schema` | spike共用のATDスキーマ。参考用 |
+| `typed-webview.bridge-baseline` | 手書きbridge — **参考・比較用のみ**。推奨経路ではない |
+| `typed-webview.command-gen` | 実行ファイル: manifest → OCaml + TS コード生成 |
 
 ### API の安定性と公開範囲
 
@@ -143,11 +149,11 @@ docs/         設計資料・リファレンス
 > early adopter向けの推奨手順です。
 
 ```bash
-git clone --recurse-submodules https://github.com/iwabuchi404/ocaml-webui.git
-cd ocaml-webui
+git clone --recurse-submodules https://github.com/iwabuchi404/typed-webview.git
+cd typed-webview
 opam switch create . 5.4.1
-opam pin add ocaml-webui .
-opam install ocaml-webui
+opam pin add typed-webview .
+opam install typed-webview
 ```
 
 OCamlライブラリのみ使う場合はnode不要。esbuild経路が必要なのは
@@ -238,6 +244,43 @@ opam exec -- dune exec spikes/phase3-atd-command/main.exe   # web/phase3-atd-com
 resource-safety probeは意図的に生きたWindowをfinalizeしてleak検出を
 確認するため、成功終了でもbackend cleanup warningが出る場合があります。
 WSLgではEGL/Zink fallback warningも出ますが結果には影響しません。
+
+## ocaml-webui からの移行
+
+`v0.1.1` で改名しました。変わるのはパッケージ面の名前だけです:
+
+| 旧（`≤ v0.1.0`） | 新（`≥ v0.1.1`） |
+|---|---|
+| `iwabuchi404/ocaml-webui` | `iwabuchi404/typed-webview` |
+| opam `ocaml-webui` | `typed-webview` |
+| `ocaml-webui.*` Duneライブラリ | `typed-webview.*` |
+| `ocaml-webui.command-gen` | `typed-webview.command-gen` |
+| `ocaml-webui-*.tar.gz` | `typed-webview-*.tar.gz` |
+
+不変: OCamlモジュール名（`Webui_raw`、`Webui_bridge_atd` など）、
+`__ocaml_webui_invoke` JS global、FFIシンボル名、protocol v1、
+Command名/payload、traceイベント形式 — handlerとUIの**ソースは
+編集不要**です。変わるのはビルド配線だけです:
+
+```diff
+ (libraries
+-  ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.async ocaml-webui.trace)
++  typed-webview.raw typed-webview.bridge-atd typed-webview.async typed-webview.trace)
+```
+
+```diff
+- (run ocaml-webui.command-gen --decl commands.ml --atd app.atd ...)
++ (run typed-webview.command-gen --decl commands.ml --atd app.atd ...)
+```
+
+旧パッケージをpinしている場合は別switchで切り替えてください
+（同名のOCamlモジュールを公開するため共存できません）:
+
+```bash
+opam remove ocaml-webui
+opam pin add typed-webview git+https://github.com/iwabuchi404/typed-webview#v0.1.1
+opam install typed-webview
+```
 
 ## 設計資料
 

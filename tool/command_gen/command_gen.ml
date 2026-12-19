@@ -1,8 +1,8 @@
-(* ocaml-webui.command-gen — Command manifest から OCaml 登録コードと
+(* typed-webview.command-gen — Command manifest から OCaml 登録コードと
    TS descriptor を生成する (Phase 1 PoC)。
 
    Usage:
-     ocaml-webui.command-gen --manifest <commands.json>
+     typed-webview.command-gen --manifest <commands.json>
        --ocaml <out.ml> --ts <out.ts>
 
    生成物:
@@ -303,8 +303,8 @@ let () =
      emit_from decl.commands
    end else if !client_path = "" then
      fail
-       "usage: ocaml-webui.command-gen --manifest <json> --ocaml <out.ml> --ts \
+       "usage: typed-webview.command-gen --manifest <json> --ocaml <out.ml> --ts \
         <out.ts> [--emit-client <out.ts>]\n\
-       \       ocaml-webui.command-gen --decl <commands.ml> --atd <out.atd> \
+       \       typed-webview.command-gen --decl <commands.ml> --atd <out.atd> \
         --ocaml <out.ml> --ts <out.ts>\n\
-       \       ocaml-webui.command-gen --emit-client <out.ts>")
+       \       typed-webview.command-gen --emit-client <out.ts>")

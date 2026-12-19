@@ -1,5 +1,5 @@
 {
-  "name": "ocaml-webui-atd-codec-test",
+  "name": "typed-webview-atd-codec-test",
   "private": true,
   "type": "module",
   "scripts": {

@@ -15,7 +15,7 @@ JS invoke ──> bridge ──context(trace_id, request_id)──> handler
                      └─ trace sink <── exec_*/worker_*/resource_* events
 ```
 
-## 1. Trace (`ocaml-webui.trace`)
+## 1. Trace (`typed-webview.trace`)
 
 One flat `event` record per occurrence — spans are deliberately not
 modelled because cancel/timeout/close paths may never produce an end
@@ -41,7 +41,7 @@ let log_provider (context : Webui_bridge_atd.context) ~elapsed ~name =
 - Event names emitted by the runtime: bridge events plus `exec_*`,
   `worker_*`, `resource_*` (listed in each `.mli`).
 
-## 2. Async (`ocaml-webui.async`)
+## 2. Async (`typed-webview.async`)
 
 Async Command handlers run on a worker domain and receive a
 `cancellation_token`:
@@ -60,7 +60,7 @@ let handler _context (request : Schema.work_request) responder token =
   a handler (e.g. querying several providers concurrently — see
   `ai-usage-monitor`).
 
-## 3. Exec (`ocaml-webui.exec`)
+## 3. Exec (`typed-webview.exec`)
 
 One-shot `spawn → communicate → reap`. Use for CLI invocations; for a
 persistent process use `worker` instead.
@@ -85,7 +85,7 @@ with
 - `~max_output_bytes` caps stdout+stderr (default 16 MiB).
 - Emits `exec_*` events into `~trace`, joined to `~trace_id`.
 
-## 4. Worker (`ocaml-webui.worker`)
+## 4. Worker (`typed-webview.worker`)
 
 A persistent child process speaking line-delimited JSON-RPC over
 stdin/stdout. Requests are multiplexed by numeric id; a reader domain
@@ -123,7 +123,7 @@ let result =
 - `shutdown_all ()` at app exit kills every live worker and revokes the
   `App` scope.
 
-## 5. Resource (`ocaml-webui.resource`)
+## 5. Resource (`typed-webview.resource`)
 
 A registry for anything with an explicit lifecycle — workers, handles,
 subscriptions, temp files.

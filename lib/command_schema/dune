@@ -20,6 +20,6 @@
 
 (library
  (name command_schema)
- (public_name ocaml-webui.command-schema)
+ (public_name typed-webview.command-schema)
  (libraries yojson)
  (modules text_analyze echo))

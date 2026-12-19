@@ -62,15 +62,15 @@ jobs:
         shell: bash
         run: opam exec -- dune build @phase3_ts_check @phase3_ts_test @typed_hello_ts_check
 
-      # ocaml-webui.opam is generated from dune-project; verify the
+      # typed-webview.opam is generated from dune-project; verify the
       # committed file is up to date and lint-clean.
       - name: Check generated opam is current
         shell: bash
-        run: git diff --exit-code -- ocaml-webui.opam
+        run: git diff --exit-code -- typed-webview.opam
 
       - name: opam lint
         shell: bash
-        run: opam lint ocaml-webui.opam
+        run: opam lint typed-webview.opam
 
   linux:
     runs-on: ubuntu-24.04
@@ -129,4 +129,4 @@ jobs:
         run: opam exec -- dune build @phase3_ts_check @phase3_ts_test @typed_hello_ts_check
 
       - name: opam lint
-        run: opam lint ocaml-webui.opam
+        run: opam lint typed-webview.opam

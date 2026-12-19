@@ -51,6 +51,6 @@ libraries locally without modifying the submodule.
 
 ## Webui_raw migration (2026-07-19)
 
-The executable now links `ocaml-webui.raw` directly. It no longer copies the
+The executable now links `TypedWebView.raw` directly. It no longer copies the
 owebview stub or maintains local WebView2 link rules. The historical dependency
 note above describes the original Phase 1 setup and is retained as evidence.

@@ -1,4 +1,4 @@
-# Getting started — consuming ocaml-webui as a library
+# Getting started — consuming typed-webview as a library
 
 This walks through the intended path for a new app: an OCaml declaration
 file (`commands.ml`) → generated `.atd` schema + codecs + OCaml
@@ -14,11 +14,11 @@ registration + generated TypeScript client. It mirrors
 ## 1. Install
 
 ```bash
-git clone --recurse-submodules https://github.com/iwabuchi404/ocaml-webui.git
-cd ocaml-webui
+git clone --recurse-submodules https://github.com/iwabuchi404/typed-webview.git
+cd typed-webview
 opam switch create . 5.4.1
-opam pin add ocaml-webui .
-opam install ocaml-webui
+opam pin add typed-webview .
+opam install typed-webview
 ```
 
 The plain `git+https` pin does not fetch the `vendor/webview` submodule —
@@ -30,13 +30,13 @@ with the same name as the archive minus `.tar.gz` — substitute the
 archive you downloaded:
 
 ```bash
-dist=ocaml-webui-v0.1.0   # archive file name without .tar.gz
+dist=typed-webview-v0.1.1   # archive file name without .tar.gz
 tar -xzf "$dist.tar.gz" && cd "$dist"
 opam switch create . 5.4.1   # fresh switch, or reuse an existing one
 opam install .               # native prerequisites apply; no Node.js needed
 ```
 
-`opam exec -- ocaml-webui.command-gen` then works anywhere in the
+`opam exec -- typed-webview.command-gen` then works anywhere in the
 switch. Node.js (esbuild + typescript) is needed only by the app-side
 dune rules that bundle the generated TypeScript — not by the library
 install itself.
@@ -111,12 +111,12 @@ whatever `<json name="...">` says.
  (targets myapp.atd commands_gen.ml commands_gen.ts)
  (deps commands.ml)
  (action
-  (run ocaml-webui.command-gen --decl commands.ml --atd myapp.atd
+  (run typed-webview.command-gen --decl commands.ml --atd myapp.atd
    --ocaml commands_gen.ml --ts commands_gen.ts)))
 
 ;; canonical runtime client (do not edit the emitted file)
 (rule (targets client.ts)
-  (action (run ocaml-webui.command-gen --emit-client client.ts)))
+  (action (run typed-webview.command-gen --emit-client client.ts)))
 
 ;; TS codec from the schema library
 (rule (targets myapp.ts)
@@ -126,7 +126,7 @@ whatever `<json name="...">` says.
 (executable
  (name main)
  (modules main commands_gen)
- (libraries myapp_schema ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.trace))
+ (libraries myapp_schema typed-webview.raw typed-webview.bridge-atd typed-webview.trace))
 ```
 
 ```lisp

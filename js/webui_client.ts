@@ -1,7 +1,7 @@
 /**
- * webui_client.ts — typed client for the ocaml-webui bridge (protocol v1).
+ * webui_client.ts — typed client for the typed-webview bridge (protocol v1).
  *
- * This file is emitted by `ocaml-webui.command-gen --emit-client` and is the
+ * This file is emitted by `typed-webview.command-gen --emit-client` and is the
  * canonical JS-side counterpart of the OCaml bridge. Do not edit a generated
  * copy; customize by writing your own client against the raw
  * `__ocaml_webui_invoke` envelope (documented in docs/commands-manifest).

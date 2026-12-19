@@ -1,4 +1,4 @@
-# ocaml-webui
+# TypedWebView
 
 [日本語版 README](README.ja.md)
 
@@ -6,7 +6,14 @@ An OCaml application runtime for desktop WebView UIs — typed commands,
 structured errors, cooperative cancellation, and a single trace spanning
 JavaScript → OCaml → workers.
 
-> **[v0.1.0](https://github.com/iwabuchi404/ocaml-webui/releases/tag/v0.1.0)** is available as a source release.
+> **Renamed:** this project was `ocaml-webui` through `v0.1.0`; from
+> `v0.1.1` the repository, opam package, Dune libraries
+> (`typed-webview.*`), and CLI (`typed-webview.command-gen`) use the new
+> name. OCaml module names (`Webui_*`), the JS bridge global, protocol
+> v1, and wire formats are unchanged. See
+> [migration](#migrating-from-ocaml-webui).
+>
+> **[v0.1.0](https://github.com/iwabuchi404/typed-webview/releases/tag/v0.1.0)** is available as a source release (under the old name).
 > Start with the [typed command guide](docs/getting-started.md).
 > APIs may change during 0.x.
 
@@ -14,7 +21,7 @@ JavaScript → OCaml → workers.
 
 You define Commands once — in a restricted-OCaml-syntax declaration
 file (`commands.ml`), which is the recommended input for new apps — and
-`ocaml-webui.command-gen` generates both sides of the bridge:
+`typed-webview.command-gen` generates both sides of the bridge:
 
 - OCaml: a `handlers` record (missing a handler is a **compile error**),
   codecs, and the registration list.
@@ -29,8 +36,8 @@ per-layer logs.
 ## Quickstart
 
 ```bash
-git clone --recurse-submodules https://github.com/iwabuchi404/ocaml-webui.git
-cd ocaml-webui
+git clone --recurse-submodules https://github.com/iwabuchi404/typed-webview.git
+cd typed-webview
 opam switch create . 5.4.1
 opam install . --deps-only   # or pin per below
 cd examples/typed-hello/web && npm ci && cd ../..
@@ -83,7 +90,7 @@ Windows x86_64 and Ubuntu are the verified platforms.
 
 ## License
 
-ocaml-webui is [MIT licensed](LICENSE). The bundled webview sources use MIT
+TypedWebView is [MIT licensed](LICENSE). The bundled webview sources use MIT
 and the WebView2 SDK header uses BSD 3-Clause. See the
 [third-party notices and redistribution terms](docs/dependencies.md).
 
@@ -91,16 +98,16 @@ and the WebView2 SDK header uses BSD 3-Clause. See the
 
 | Library                    | Purpose                                                        |
 |----------------------------|----------------------------------------------------------------|
-| `ocaml-webui.raw`          | Owned native WebView binding: window lifecycle, bindings, calls |
-| `ocaml-webui.bridge-atd`   | Typed Command bridge — the main path                            |
-| `ocaml-webui.async`        | Domain-based async work, cancellation tokens, parallel results  |
-| `ocaml-webui.trace`        | Unified trace events + ring buffer                              |
-| `ocaml-webui.exec`         | One-shot external process execution (timeout/cancel/limits)     |
-| `ocaml-webui.worker`       | Persistent supervised NDJSON workers                            |
-| `ocaml-webui.resource`     | Lifecycle-scoped resource management                            |
-| `ocaml-webui.command-schema` | ATD schema shared by spikes; reference                        |
-| `ocaml-webui.bridge-baseline` | Handwritten bridge — **reference/comparison only**, not the recommended path |
-| `ocaml-webui.command-gen`  | Executable: manifest → OCaml + TS codegen                       |
+| `typed-webview.raw`          | Owned native WebView binding: window lifecycle, bindings, calls |
+| `typed-webview.bridge-atd`   | Typed Command bridge — the main path                            |
+| `typed-webview.async`        | Domain-based async work, cancellation tokens, parallel results  |
+| `typed-webview.trace`        | Unified trace events + ring buffer                              |
+| `typed-webview.exec`         | One-shot external process execution (timeout/cancel/limits)     |
+| `typed-webview.worker`       | Persistent supervised NDJSON workers                            |
+| `typed-webview.resource`     | Lifecycle-scoped resource management                            |
+| `typed-webview.command-schema` | ATD schema shared by spikes; reference                        |
+| `typed-webview.bridge-baseline` | Handwritten bridge — **reference/comparison only**, not the recommended path |
+| `typed-webview.command-gen`  | Executable: manifest → OCaml + TS codegen                       |
 
 ### API stability and public surface
 
@@ -144,11 +151,11 @@ docs/         design docs and references
 > recommended flow for early adopters.
 
 ```bash
-git clone --recurse-submodules https://github.com/iwabuchi404/ocaml-webui.git
-cd ocaml-webui
+git clone --recurse-submodules https://github.com/iwabuchi404/typed-webview.git
+cd typed-webview
 opam switch create . 5.4.1
-opam pin add ocaml-webui .
-opam install ocaml-webui
+opam pin add typed-webview .
+opam install typed-webview
 ```
 
 Consumers of only the OCaml libraries do not need node; the esbuild path is
@@ -241,6 +248,43 @@ The resource-safety probe deliberately finalizes one live Window to verify
 leak detection and may emit a backend cleanup warning while still exiting
 successfully. WSLg may emit EGL/Zink fallback warnings that do not affect
 the result.
+
+## Migrating from ocaml-webui
+
+The project was renamed at `v0.1.1`. Only packaging-level names changed:
+
+| Old (`≤ v0.1.0`) | New (`≥ v0.1.1`) |
+|---|---|
+| `iwabuchi404/ocaml-webui` | `iwabuchi404/typed-webview` |
+| opam `ocaml-webui` | `typed-webview` |
+| `ocaml-webui.*` Dune libraries | `typed-webview.*` |
+| `ocaml-webui.command-gen` | `typed-webview.command-gen` |
+| `ocaml-webui-*.tar.gz` | `typed-webview-*.tar.gz` |
+
+Unchanged: OCaml module names (`Webui_raw`, `Webui_bridge_atd`, …), the
+`__ocaml_webui_invoke` JS global, FFI symbol names, protocol v1, Command
+names/payloads, and the trace event format — so handler and UI **source
+code needs no edits**. What changes is only build wiring:
+
+```diff
+ (libraries
+-  ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.async ocaml-webui.trace)
++  typed-webview.raw typed-webview.bridge-atd typed-webview.async typed-webview.trace)
+```
+
+```diff
+- (run ocaml-webui.command-gen --decl commands.ml --atd app.atd ...)
++ (run typed-webview.command-gen --decl commands.ml --atd app.atd ...)
+```
+
+If you pinned the old package, switch pins in a separate switch (both
+packages expose the same OCaml module names, so they cannot coexist):
+
+```bash
+opam remove ocaml-webui
+opam pin add typed-webview git+https://github.com/iwabuchi404/typed-webview#v0.1.1
+opam install typed-webview
+```
 
 ## Design docs
 

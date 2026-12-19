@@ -1,4 +1,4 @@
 (library
  (name webui_exec)
- (public_name ocaml-webui.exec)
- (libraries unix ocaml-webui.async ocaml-webui.trace))
+ (public_name typed-webview.exec)
+ (libraries unix typed-webview.async typed-webview.trace))

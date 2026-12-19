@@ -1,12 +1,12 @@
 # commands.json — Command manifest リファレンス
 
-`ocaml-webui.command-gen` の入力。1エントリ = 1 Command。生成される
+`typed-webview.command-gen` の入力。1エントリ = 1 Command。生成される
 もの: OCaml登録コード（`--ocaml`）、TypeScript descriptor（`--ts`）、
 canonical runtime client（`--emit-client`）。
 
 ```
-ocaml-webui.command-gen --manifest <json> --ocaml <out.ml> --ts <out.ts> [--emit-client <out.ts>]
-ocaml-webui.command-gen --emit-client <out.ts>
+typed-webview.command-gen --manifest <json> --ocaml <out.ml> --ts <out.ts> [--emit-client <out.ts>]
+typed-webview.command-gen --emit-client <out.ts>
 ```
 
 スキーマ: `tool/command_gen/command_manifest.atd`

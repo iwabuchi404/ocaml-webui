@@ -45,7 +45,7 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string): T =>
 function buildUi() {
   const root = byId("app");
   root.innerHTML = `
-    <h1>ocaml-webui — typed-hello</h1>
+    <h1>TypedWebView — typed-hello</h1>
 
     <h2>hello.ping (sync, typed error)</h2>
     <input id="pingMessage" placeholder="message" value="hello">

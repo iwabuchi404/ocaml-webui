@@ -9,7 +9,7 @@
 
 (library
  (name webui_raw)
- (public_name ocaml-webui.raw)
+ (public_name typed-webview.raw)
  (wrapped false)
  (modules webui_raw webui_raw_native webui_raw_state)
  (foreign_stubs

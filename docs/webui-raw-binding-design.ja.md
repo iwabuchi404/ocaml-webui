@@ -13,7 +13,7 @@
 このコンポーネントの名前を **Webui_raw** とする。
 
 - OCamlモジュール名: `Webui_raw`
-- Dune公開ライブラリ名: `ocaml-webui.raw`
+- Dune公開ライブラリ名: `typed-webview.raw`
 - ソースディレクトリ: `lib/raw/`
 - native stubの接頭辞: `ocaml_webui_raw_*`
 

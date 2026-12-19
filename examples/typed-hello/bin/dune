@@ -8,14 +8,14 @@
 (rule
  (targets client.ts)
  (action
-  (run ocaml-webui.command-gen --emit-client client.ts)))
+  (run typed-webview.command-gen --emit-client client.ts)))
 
 ;; commands.ml 宣言から .atd schema・OCaml 登録コード・TS descriptor を生成
 (rule
  (targets hello.atd commands_gen.ml commands_gen.ts)
  (deps commands.ml)
  (action
-  (run ocaml-webui.command-gen --decl commands.ml --atd hello.atd
+  (run typed-webview.command-gen --decl commands.ml --atd hello.atd
    --ocaml commands_gen.ml --ts commands_gen.ts)))
 
 ;; web ソースを build dir へ
@@ -65,5 +65,5 @@
  (modules main commands_gen bundle_embed)
  (libraries unix threads yojson
    hello_schema
-   ocaml-webui.raw ocaml-webui.bridge-atd ocaml-webui.async
-   ocaml-webui.trace))
+   typed-webview.raw typed-webview.bridge-atd typed-webview.async
+   typed-webview.trace))

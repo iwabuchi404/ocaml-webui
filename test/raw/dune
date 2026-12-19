@@ -1,39 +1,39 @@
 (test
  (name state_machine_test)
- (libraries ocaml-webui.raw))
+ (libraries typed-webview.raw))
 
 (executable
  (name lifecycle_probe)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name dispatch_probe)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name binding_probe)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name window_close_stress)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name multi_window_stress)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name pending_call_stress)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name abnormal_cleanup_probe)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name native_close_probe)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))
 
 (executable
  (name resource_safety_probe)
- (libraries unix threads ocaml-webui.raw))
+ (libraries unix threads typed-webview.raw))

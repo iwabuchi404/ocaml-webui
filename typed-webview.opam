@@ -7,9 +7,9 @@ dispatch, typed commands, structured errors, and tracing."""
 maintainer: ["iwabuchi404"]
 authors: ["iwabuchi404"]
 license: "MIT"
-homepage: "https://github.com/iwabuchi404/ocaml-webui"
-doc: "https://github.com/iwabuchi404/ocaml-webui/tree/main/docs"
-bug-reports: "https://github.com/iwabuchi404/ocaml-webui/issues"
+homepage: "https://github.com/iwabuchi404/typed-webview"
+doc: "https://github.com/iwabuchi404/typed-webview/tree/main/docs"
+bug-reports: "https://github.com/iwabuchi404/typed-webview/issues"
 depends: [
   "ocaml" {>= "5.4"}
   "dune" {>= "3.18"}
@@ -37,7 +37,7 @@ build: [
     "@doc" {with-doc}
   ]
 ]
-dev-repo: "git+https://github.com/iwabuchi404/ocaml-webui.git"
+dev-repo: "git+https://github.com/iwabuchi404/typed-webview.git"
 x-maintenance-intent: ["(latest)"]
 available: [
   os = "linux" | os = "macos" | (os = "win32" & arch = "x86_64")

@@ -1,17 +1,19 @@
-# ocaml-webui 0.1.0 の opam 掲載準備
+# typed-webview 0.1.1 の opam 掲載準備
 
-2026-12-15。公開中の [rc.1](https://github.com/iwabuchi404/ocaml-webui/releases/tag/v0.1.0-rc.1)
-を基準にした正式版向けの準備記録。正式版の公開、公式への PR、採用は未実施。
+2026-12-15 に `ocaml-webui 0.1.0` 向けに作成。[PR #31487](https://github.com/ocaml/opam-repository/pull/31487)
+のレビューで命名規定第7項に沿った改名が求められ、**TypedWebView** への
+改名を決定した（[改名手順書](rename-plan.ja.md)）。以下は新名
+`typed-webview`・新版 `0.1.1` を前提に読み替え済み。正式版の公開、
+PR 更新、採用は未実施。
 
 ## 申請前の判断
 
 - [公式ポリシー §5–7、§14](https://github.com/ocaml/opam-repository/blob/master/governance/policies/README.md)
   では、新規名の `ocaml-` 接頭辞を避けることを推奨している。例外は個別判断。
-  `ocaml-webui` と `webui` は調査時に公式の packages 配下に同名ディレクトリがなかった。
-  既存の Dune 公開名と CLI を使うアプリがあるため、最初の提案は `ocaml-webui` の維持。
-  名前の受理は未確定。変更する場合は Dune の package 名、public_name、
-  サンプル、外部アプリの移行を先に検討する。
-- GitHub のタグは `v0.1.0`、opam のバージョンは `0.1.0`。
+  `ocaml-webui` の維持を相談したが、レビューで `webui` の曖昧さと
+  `ocaml-` 接頭辞の両方が指摘され、`typed-webview` に改名した。
+  `typed-webview` は調査時に公式の packages 配下に同名ディレクトリがない。
+- GitHub のタグは `v0.1.1`、opam のバージョンは `0.1.1`。
   [掲載条件](https://github.com/ocaml/opam-repository/blob/master/governance/policies/archiving.md)
   と照らし、保守対象は既存の `x-maintenance-intent: ["(latest)"]` を維持する。
 - [公式 CI の連絡先チェック](https://github.com/ocurrent/opam-repo-ci/blob/master/opam-ci-check/lint/opam_ci_check_lint.ml)
@@ -38,9 +40,9 @@
 
 | 項目 | 確認結果 |
 |---|---|
-| Windows x86_64、OCaml 5.4.1 | 試作 tarball から `dune build -p ocaml-webui @install @runtest` と別 prefix へのインストールに成功 |
+| Windows x86_64、OCaml 5.4.1 | 試作 tarball から `dune build -p typed-webview @install @runtest` と別 prefix へのインストールに成功 |
 | Ubuntu WSL2、OCaml 5.5.0 | 従来の生成器で `Ptype_external` による警告8のエラーを再現。修正後に開発ビルド、`opam install . --with-test`、`dune runtest --force`、client 出力が成功 |
-| 配布内容 | 参考用ツリーなし、tool のシェルスクリプトは LF。両 OS で `share/ocaml-webui/` にライセンス2件と依存関係文書あり |
+| 配布内容 | 参考用ツリーなし、tool のシェルスクリプトは LF。両 OS で `share/typed-webview/` にライセンス2件と依存関係文書あり |
 | Getting Started | 日英の宣言、Dune rule、handler を別ディレクトリでビルド。生成された TS descriptor は `appPing` |
 | opam | 生成ファイルと試作用 URL・SHA-256/512 を付けたメタデータの lint 成功。Windows で試作メタデータの dry-run 成功。公式 CI は未実施 |
 
@@ -56,17 +58,17 @@
 
 ```bash
 set -euo pipefail
-version=0.1.0
-dist=ocaml-webui-v$version
-url="https://github.com/iwabuchi404/ocaml-webui/releases/download/v$version/$dist.tar.gz"
+version=0.1.1
+dist=typed-webview-v$version
+url="https://github.com/iwabuchi404/typed-webview/releases/download/v$version/$dist.tar.gz"
 tmp=$(mktemp -d)
 curl -fL "$url" -o "$tmp/$dist.tar.gz"
 curl -fL "$url.sha256" -o "$tmp/$dist.tar.gz.sha256"
 (cd "$tmp" && sha256sum -c "$dist.tar.gz.sha256")
-dest="packages/ocaml-webui/ocaml-webui.$version"
+dest="packages/typed-webview/typed-webview.$version"
 test ! -e "$dest"
 mkdir -p "$dest"
-tar -xOzf "$tmp/$dist.tar.gz" "$dist/ocaml-webui.opam" > "$dest/opam"
+tar -xOzf "$tmp/$dist.tar.gz" "$dist/typed-webview.opam" > "$dest/opam"
 sha256=$(sha256sum "$tmp/$dist.tar.gz" | cut -d ' ' -f 1)
 sha512=$(sha512sum "$tmp/$dist.tar.gz" | cut -d ' ' -f 1)
 cat >> "$dest/opam" <<EOF
@@ -81,16 +83,16 @@ opam lint "$dest/opam"
 
 - [ ] 正式版で日英ガイドのファイル名と CHANGELOG を更新し、配布前のクリーンビルドを再実施する。
 - [ ] 取得した正式版と生成した opam を照合する。既存 pin がない環境で導入、外部アプリの生成とビルドを確認する。
-- [ ] PR の差分は `packages/ocaml-webui/ocaml-webui.0.1.0/opam` のみとする。本文はメンテナー本人が最終確認・編集し、本人が提出する。
-- [ ] 公式 CI の失敗を確認し、掲載後に新規 switch で `opam update` と `opam install ocaml-webui` を再確認する。
+- [ ] PR の差分は `packages/typed-webview/typed-webview.0.1.1/opam` のみとする。本文はメンテナー本人が最終確認・編集し、本人が提出する。
+- [ ] 公式 CI の失敗を確認し、掲載後に新規 switch で `opam update` と `opam install typed-webview` を再確認する。
 
 ## PR 本文案
 
-**Title** — New package ocaml-webui.0.1.0
+**Title** — New package typed-webview.0.1.1
 
 [英語の本文案を編集する](opam-pr-draft.md)
 
-第7項の「接頭辞を外すと別のものを想起させる場合」を根拠に相談する。
-`webui` では [webui-dev/webui](https://github.com/webui-dev/webui) のバインディングと
+PR #31487 のレビューに従い、旧名 `ocaml-webui` から命名規定第7項に
+沿う `typed-webview` へ改名して再提出する。`webui` では
+[webui-dev/webui](https://github.com/webui-dev/webui) のバインディングと
 混同され得る。実際の依存先は [webview/webview](https://github.com/webview/webview)。
-既存の Dune 名と CLI の一貫性は補足理由。例外の適用はレビューでの個別判断となる。

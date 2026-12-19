@@ -1,6 +1,6 @@
 # examples/minimal
 
-最小構成のocaml-webuiアプリ — npm不要・コード生成無し。
+最小構成のTypedWebViewアプリ — npm不要・コード生成無し。
 
 OCaml側は passthrough codec（入出力とも `Yojson.Safe.t`）の `"echo"`
 Commandを1つ登録。JS側はHTML内のインラインscriptが protocol v1
@@ -21,4 +21,4 @@ envelopeを表示する。
 ## ファイル
 
 - `main.ml` — window・command・埋め込みHTMLの全て。
-- `dune` — `ocaml-webui.raw` + `ocaml-webui.bridge-atd` のみ。
+- `dune` — `TypedWebView.raw` + `TypedWebView.bridge-atd` のみ。

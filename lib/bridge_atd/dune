@@ -1,5 +1,5 @@
 (library
  (name webui_bridge_atd)
- (public_name ocaml-webui.bridge-atd)
- (libraries ocaml-webui.raw ocaml-webui.command-schema ocaml-webui.async
-   ocaml-webui.trace threads.posix yojson))
+ (public_name typed-webview.bridge-atd)
+ (libraries typed-webview.raw typed-webview.command-schema typed-webview.async
+   typed-webview.trace threads.posix yojson))

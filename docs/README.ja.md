@@ -7,7 +7,7 @@
 
 | Doc | 内容 |
 |---|---|
-| [getting-started.ja.md](getting-started.ja.md) / [en](getting-started.md) | ocaml-webuiの利用: `commands.ml` → 生成bridge |
+| [getting-started.ja.md](getting-started.ja.md) / [en](getting-started.md) | typed-webviewの利用: `commands.ml` → 生成bridge |
 | [commands-manifest.ja.md](commands-manifest.ja.md) / [en](commands-manifest.md) | JSON manifestフィールド（`--manifest`入力、共通の中間表現） |
 | [command-ssot-phase2-comparison.ja.md](command-ssot-phase2-comparison.ja.md) | 入力形式3案比較 + 実装された`commands.ml`宣言構文 |
 | [command-decl-compile-consideration.ja.md](command-decl-compile-consideration.ja.md) | ペンディング: `commands.ml`のcompile可能化（Merlin/型check）— 問題・選択肢・トレードオフ |

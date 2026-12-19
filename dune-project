@@ -1,18 +1,18 @@
 (lang dune 3.18)
-(name ocaml-webui)
+(name typed-webview)
 
 (generate_opam_files true)
 
 (package
- (name ocaml-webui)
+ (name typed-webview)
  (synopsis "Typed, traceable WebView boundary for OCaml applications")
  (description
   "An OCaml application runtime that owns the WebView boundary, lifecycle,\ndispatch, typed commands, structured errors, and tracing.")
  (license MIT)
  (authors "iwabuchi404")
  (maintainers "iwabuchi404")
- (source (github iwabuchi404/ocaml-webui))
- (documentation "https://github.com/iwabuchi404/ocaml-webui/tree/main/docs")
+ (source (github iwabuchi404/typed-webview))
+ (documentation "https://github.com/iwabuchi404/typed-webview/tree/main/docs")
  (depends
   (ocaml (>= "5.4"))
   dune

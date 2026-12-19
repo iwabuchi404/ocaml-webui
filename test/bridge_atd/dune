@@ -1,13 +1,13 @@
 (test
  (name protocol_test)
- (libraries ocaml-webui.raw ocaml-webui.bridge-atd yojson))
+ (libraries typed-webview.raw typed-webview.bridge-atd yojson))
 
 (test
  (name wire_parity_test)
- (libraries ocaml-webui.bridge-baseline ocaml-webui.bridge-atd
-   ocaml-webui.command-schema yojson))
+ (libraries typed-webview.bridge-baseline typed-webview.bridge-atd
+   typed-webview.command-schema yojson))
 
 ;; Requires a real WebView window — manual probe, not part of runtest.
 (executable
  (name install_probe)
- (libraries ocaml-webui.raw ocaml-webui.bridge-atd))
+ (libraries typed-webview.raw typed-webview.bridge-atd))
