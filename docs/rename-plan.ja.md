@@ -1,8 +1,9 @@
 # ocaml-webui 改名手順書
 
-2026-12-19 作成。**Step 0–3 実施済み（2026-12-21）。** 名称 TypedWebView / `typed-webview`、
-次版 `v0.1.1` で確定。本体改名は `rename-typed-webview` ブランチ `4c6825a`、
-GitHub 改名と opam PR 更新は未実施。以下は計画書として残し、実施記録を末尾に追記する。
+2026-12-19 作成。**Step 0–4 実施済み（2026-12-21）。** 名称 TypedWebView / `typed-webview`、
+`v0.1.1` リリース済み。opam PR #31487 の差分は `typed-webview.0.1.1` へ更新済みで、
+残るのは本人による PR 本文更新・メンテナー返信・掲載後確認のみ。
+以下は計画書として残し、実施記録を末尾に追記する。
 
 目的は、[opam PR #31487](https://github.com/ocaml/opam-repository/pull/31487) の
 レビューを受け、[命名規定第7項](https://github.com/ocaml/opam-repository/blob/master/governance/policies/README.md)
@@ -127,6 +128,7 @@ OS・SHA・ログを記録する。macOS は未検証部分を明示し Experime
 | Step 3 install | Windows `twv-verify-win`・WSL `/home/aiue/twv-verify` で空 dir 展開→`opam install .`成功、`typed-webview.command-gen` 稼働、`share/typed-webview/` に LICENSE 3件、`dune runtest --force` 両 OS green |
 | Step 3 ext-app | `D:/work/webui-ext-app` を新名へ更新（`typed-webview.command-gen`、`typed-webview.*` deps）。Windows `logs/win-twv-run.log`・WSL `logs/wsl-twv-run.log` とも `EXTAPP: ALL_PASS`（7/7 PASS） |
 | Step 3b | `D:/work/ai-usage-monitor` ブランチ `rename-typed-webview` `2c44657` — opam 依存・bin/dune・commands.ml・providers/dune・CI（clone URL `iwabuchi404/typed-webview` + pin 新名）を更新。ローカル pin `typed-webview → D:/work/ocaml-webui#rename-typed-webview` で `dune build @all` green、実起動（provider fetch）確認。master へのマージは GitHub 改名後 |
-| Step 4/5 | GitHub 改名・`v0.1.1` リリース・PR #31487 更新 — 本人作業、未実施 |
+| Step 4 | GitHub 改名完了（旧URLはリダイレクト）。remote更新後 `rename-typed-webview` を push、main を `9e83e28` にFF、同一SHAの CI green（windows 12m45s・linux 6m44s、run 50435449484）。タグ `v0.1.1` 作成、[リリース](https://github.com/iwabuchi404/typed-webview/releases/tag/v0.1.1) に `typed-webview-v0.1.1.tar.gz`（328 files、SHA-256 `901e2d03…b553a`）+ `.sha256` 添付。公開URLから再取得・hash照合・両OS install 再確認済み。ai-usage-monitor は `2c44657` を master へマージ済み |
+| Step 5 | opam fork `eb850af5` — `packages/ocaml-webui/ocaml-webui.0.1.0` 削除、`packages/typed-webview/typed-webview.0.1.1/opam` をリリース物から生成（実物 SHA-256/512、conf-gtk3-webkit 依存を含む）、lint pass、同ブランチ push。PR #31487 の差分は新名1ファイルのみ。**残り本人作業**: PR タイトルを "New package typed-webview.0.1.1" へ、本文を新名へ書き換えてメンテナーへ返信、マージ後に pin なし `opam install typed-webview` 確認 |
 
 **検証環境**: Windows x86_64 OCaml 5.4.1（switch `ocaml-webui-dist/pkg`）、Ubuntu WSL2 OCaml 5.5.0（switch `dist-test/pkg`）。macOS は未検証（Experimental 継続）。
