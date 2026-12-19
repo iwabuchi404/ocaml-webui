@@ -126,7 +126,7 @@ OS・SHA・ログを記録する。macOS は未検証部分を明示し Experime
 | Step 3 archive | `dist/typed-webview-v0.1.0-3-g4c6825a.tar.gz`（328 files、SHA-256 `d90a5a9f42692d40c0d780efa92456871b5c13d3682f83d447ed1f8d7353547e`）。`v0.1.1` タグ後は `typed-webview-v0.1.1.tar.gz` 名になる |
 | Step 3 install | Windows `twv-verify-win`・WSL `/home/aiue/twv-verify` で空 dir 展開→`opam install .`成功、`typed-webview.command-gen` 稼働、`share/typed-webview/` に LICENSE 3件、`dune runtest --force` 両 OS green |
 | Step 3 ext-app | `D:/work/webui-ext-app` を新名へ更新（`typed-webview.command-gen`、`typed-webview.*` deps）。Windows `logs/win-twv-run.log`・WSL `logs/wsl-twv-run.log` とも `EXTAPP: ALL_PASS`（7/7 PASS） |
-| Step 3b | ai-usage-monitor 参照更新（別ブランチ、CI 切替は新 URL 有効化後）— 未実施 |
+| Step 3b | `D:/work/ai-usage-monitor` ブランチ `rename-typed-webview` `2c44657` — opam 依存・bin/dune・commands.ml・providers/dune・CI（clone URL `iwabuchi404/typed-webview` + pin 新名）を更新。ローカル pin `typed-webview → D:/work/ocaml-webui#rename-typed-webview` で `dune build @all` green、実起動（provider fetch）確認。master へのマージは GitHub 改名後 |
 | Step 4/5 | GitHub 改名・`v0.1.1` リリース・PR #31487 更新 — 本人作業、未実施 |
 
 **検証環境**: Windows x86_64 OCaml 5.4.1（switch `ocaml-webui-dist/pkg`）、Ubuntu WSL2 OCaml 5.5.0（switch `dist-test/pkg`）。macOS は未検証（Experimental 継続）。
