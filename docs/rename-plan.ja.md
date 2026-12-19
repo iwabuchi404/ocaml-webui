@@ -1,8 +1,8 @@
 # ocaml-webui 改名手順書
 
-2026-12-19 作成。**計画段階。** 以下では候補名を TypedWebView、次のリリースを
-`v0.1.1` と仮定する。名称とバージョンは未確定。実施時は最初に Step 0 で確定し、
-異なる場合は以下の例を読み替える。この文書の作成時点では改名も公開も行っていない。
+2026-12-19 作成。**Step 0–3 実施済み（2026-12-21）。** 名称 TypedWebView / `typed-webview`、
+次版 `v0.1.1` で確定。本体改名は `rename-typed-webview` ブランチ `4c6825a`、
+GitHub 改名と opam PR 更新は未実施。以下は計画書として残し、実施記録を末尾に追記する。
 
 目的は、[opam PR #31487](https://github.com/ocaml/opam-repository/pull/31487) の
 レビューを受け、[命名規定第7項](https://github.com/ocaml/opam-repository/blob/master/governance/policies/README.md)
@@ -112,3 +112,21 @@ OS・SHA・ログを記録する。macOS は未検証部分を明示し Experime
   に従い、機械生成のコメントにはその旨を明記する。
 - [ ] マージ・掲載後に pin のない switch で `opam update`、`opam install typed-webview`
   と外部アプリの起動を確認し、日英ガイドを更新する。
+
+---
+
+## 実施記録（2026-12-21）
+
+| Step | 結果 |
+|---|---|
+| Step 0 | TypedWebView / typed-webview / v0.1.1 で確定。`Webui_*` モジュール・FFI シンボル `ocaml-webui.raw.window.v1`・JS グローバル `__ocaml_webui_invoke`・protocol v1 は維持 |
+| Step 1 | Linux 依存修正を `4d15969`（conf-gtk3-webkit/conf-pkg-config、fork `bf5827cd` と同方針）、docs を `280c7b9` として先行コミット。`rename-typed-webview` ブランチで作業 |
+| Step 2 | `4c6825a` — dune-project/opam/9 lib public_name/command-gen/CI/dist script/README・getting-started・runtime-layers・commands-manifest・dependencies・CHANGELOG を新名へ。`ocaml-webui` 残存は履歴docs・FFI シンボル・JS グローバル・移行説明のみ（意図的） |
+| Step 3 ビルド | Windows: `dune build @all` / `runtest --force`（worker_test 含む全件）/ `@phase3_ts_check @phase3_ts_test @typed_hello_ts_check` / `opam lint` / `git diff --check` 全て green |
+| Step 3 archive | `dist/typed-webview-v0.1.0-3-g4c6825a.tar.gz`（328 files、SHA-256 `d90a5a9f42692d40c0d780efa92456871b5c13d3682f83d447ed1f8d7353547e`）。`v0.1.1` タグ後は `typed-webview-v0.1.1.tar.gz` 名になる |
+| Step 3 install | Windows `twv-verify-win`・WSL `/home/aiue/twv-verify` で空 dir 展開→`opam install .`成功、`typed-webview.command-gen` 稼働、`share/typed-webview/` に LICENSE 3件、`dune runtest --force` 両 OS green |
+| Step 3 ext-app | `D:/work/webui-ext-app` を新名へ更新（`typed-webview.command-gen`、`typed-webview.*` deps）。Windows `logs/win-twv-run.log`・WSL `logs/wsl-twv-run.log` とも `EXTAPP: ALL_PASS`（7/7 PASS） |
+| Step 3b | ai-usage-monitor 参照更新（別ブランチ、CI 切替は新 URL 有効化後）— 未実施 |
+| Step 4/5 | GitHub 改名・`v0.1.1` リリース・PR #31487 更新 — 本人作業、未実施 |
+
+**検証環境**: Windows x86_64 OCaml 5.4.1（switch `ocaml-webui-dist/pkg`）、Ubuntu WSL2 OCaml 5.5.0（switch `dist-test/pkg`）。macOS は未検証（Experimental 継続）。
